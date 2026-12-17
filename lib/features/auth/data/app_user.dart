@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../../core/constants/app_constants.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
 
 class AppUser extends Equatable {
   const AppUser({

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/utils/app_strings.dart';
 
 class QuestionInputField extends StatelessWidget {
   const QuestionInputField({

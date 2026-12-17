@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/primary_button.dart';
-import 'join_class_cubit.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/classes/presentation/join_class_cubit.dart';
 
 /// #12 Join Class — owner: Member 2
 class JoinClassScreen extends StatelessWidget {

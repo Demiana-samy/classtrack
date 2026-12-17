@@ -1,4 +1,4 @@
-import '../../../../core/constants/app_constants.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
 
 class QuizQuestion {
   const QuizQuestion({

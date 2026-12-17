@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../auth/presentation/auth_cubit.dart';
-import 'create_class_cubit.dart';
-import 'join_code_card.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/app_text_field.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/classes/presentation/create_class_cubit.dart';
+import 'package:classtrack/features/classes/presentation/join_code_card.dart';
 
 /// #5 Create Class — owner: Member 1
 class CreateClassScreen extends StatelessWidget {

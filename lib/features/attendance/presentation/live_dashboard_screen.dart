@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../auth/presentation/auth_cubit.dart';
-import '../data/attendance_record.dart';
-import 'live_dashboard_cubit.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/attendance/data/attendance_record.dart';
+import 'package:classtrack/features/attendance/presentation/live_dashboard_cubit.dart';
 
 /// #9 Live Dashboard — owner: Member 1
 class LiveDashboardScreen extends StatelessWidget {

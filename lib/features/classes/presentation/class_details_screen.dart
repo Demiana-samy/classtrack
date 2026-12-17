@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/status_chip.dart';
-import '../../attendance/data/attendance_session.dart';
-import '../data/student_info.dart';
-import 'class_details_cubit.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/core/widgets/status_chip.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
+import 'package:classtrack/features/classes/data/student_info.dart';
+import 'package:classtrack/features/classes/presentation/class_details_cubit.dart';
 
 /// #6 Class Details — owner: Member 1
 class ClassDetailsScreen extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
 
 /// Join code with a Copy button (design screen 5). Used on Create Class and Class Details.
 class JoinCodeCard extends StatelessWidget {

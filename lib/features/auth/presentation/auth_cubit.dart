@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/error/error_messages.dart';
-import '../data/app_user.dart';
-import '../data/auth_repository.dart';
+import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/features/auth/data/app_user.dart';
+import 'package:classtrack/features/auth/data/auth_repository.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated, failed }
 

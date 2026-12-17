@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/utils/app_strings.dart';
-import 'answer_option_field.dart';
-import 'question_input_field.dart';
-import 'quiz_progress_indicator.dart';
+import 'package:classtrack/core/utils/app_strings.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/answer_option_field.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/question_input_field.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/quiz_progress_indicator.dart';
 
 class QuizBuilderQuestionView extends StatelessWidget {
   const QuizBuilderQuestionView({

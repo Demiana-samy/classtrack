@@ -1,4 +1,4 @@
-import 'models/quiz_question_model.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 
 const mockQuizQuestions = <QuizQuestionDraft>[
   QuizQuestionDraft(

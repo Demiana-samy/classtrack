@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_text_styles.dart';
+import 'package:classtrack/core/utils/app_colors.dart';
+import 'package:classtrack/core/utils/app_text_styles.dart';
 
-export '../utils/app_colors.dart';
-export '../utils/app_text_styles.dart';
+export 'package:classtrack/core/utils/app_colors.dart';
+export 'package:classtrack/core/utils/app_text_styles.dart';
 
 class AppTheme {
   static const fontFamily = AppTextStyles.fontFamily;

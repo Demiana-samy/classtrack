@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 
-import '../../features/attendance/presentation/active_session_screen.dart';
-import '../../features/attendance/presentation/attendance_history_screen.dart';
-import '../../features/attendance/presentation/live_dashboard_screen.dart';
-import '../../features/attendance/presentation/result_screen.dart';
-import '../../features/attendance/presentation/session_results_screen.dart';
-import '../../features/attendance/presentation/start_session_screen.dart';
-import '../../features/auth/presentation/login_screen.dart';
-import '../../features/auth/presentation/register_screen.dart';
-import '../../features/auth/presentation/splash_screen.dart';
-import '../../features/classes/presentation/class_details_screen.dart';
-import '../../features/classes/presentation/create_class_screen.dart';
-import '../../features/classes/presentation/join_class_screen.dart';
-import '../../features/classes/presentation/student_home_screen.dart';
-import '../../features/classes/presentation/teacher_home_screen.dart';
-import '../../features/common/design_preview/design_preview_screen.dart';
-import '../../features/quiz/data/models/quiz_question_model.dart';
-import '../../features/quiz/presentation/pages/quiz_build_screen.dart';
-import '../../features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:classtrack/features/attendance/presentation/active_session_screen.dart';
+import 'package:classtrack/features/attendance/presentation/attendance_history_screen.dart';
+import 'package:classtrack/features/attendance/presentation/live_dashboard_screen.dart';
+import 'package:classtrack/features/attendance/presentation/result_screen.dart';
+import 'package:classtrack/features/attendance/presentation/session_results_screen.dart';
+import 'package:classtrack/features/attendance/presentation/start_session_screen.dart';
+import 'package:classtrack/features/auth/presentation/login_screen.dart';
+import 'package:classtrack/features/auth/presentation/register_screen.dart';
+import 'package:classtrack/features/auth/presentation/splash_screen.dart';
+import 'package:classtrack/features/classes/presentation/class_details_screen.dart';
+import 'package:classtrack/features/classes/presentation/create_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/join_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/student_home_screen.dart';
+import 'package:classtrack/features/classes/presentation/teacher_home_screen.dart';
+import 'package:classtrack/features/common/design_preview/design_preview_screen.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/features/quiz/presentation/pages/quiz_build_screen.dart';
+import 'package:classtrack/features/quiz/presentation/pages/quiz_screen.dart';
 
 /// Named routes for every screen. Navigate with [Navigator.pushNamed].
 class AppRoutes {

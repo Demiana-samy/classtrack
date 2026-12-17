@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../data/attendance_reasons.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/attendance/data/attendance_reasons.dart';
 
 /// Extra payload for [AppRoutes.result]. Teammates pass this; do not edit the router.
 class ResultArgs {

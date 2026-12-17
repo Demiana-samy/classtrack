@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/error_view.dart';
-import '../../auth/presentation/auth_cubit.dart';
-import 'attendance_history_cubit.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/attendance/presentation/attendance_history_cubit.dart';
 
 /// #16 Attendance History — owner: Member 2
 class AttendanceHistoryScreen extends StatelessWidget {

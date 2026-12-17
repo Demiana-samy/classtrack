@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/error_view.dart';
-import '../../attendance/data/attendance_session.dart';
-import '../../auth/presentation/auth_cubit.dart';
-import '../data/class_info.dart';
-import 'student_classes_cubit.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/classes/data/class_info.dart';
+import 'package:classtrack/features/classes/presentation/student_classes_cubit.dart';
 
 /// #11 Student Home — owner: Member 2
 ///

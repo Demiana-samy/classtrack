@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/utils/app_strings.dart';
 
 class QuizProgressIndicator extends StatelessWidget {
   const QuizProgressIndicator({

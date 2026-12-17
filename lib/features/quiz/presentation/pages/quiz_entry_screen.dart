@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/app_strings.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/primary_button.dart';
-import '../../../auth/presentation/auth_cubit.dart';
-import '../../../auth/presentation/login_screen.dart';
-import '../widgets/quiz_entry_header.dart';
-import '../widgets/quiz_role_selector.dart';
-import 'quiz_build_screen.dart';
-import 'quiz_screen.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/utils/app_strings.dart';
+import 'package:classtrack/core/widgets/app_text_field.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/auth/presentation/login_screen.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/quiz_entry_header.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/quiz_role_selector.dart';
+import 'package:classtrack/features/quiz/presentation/pages/quiz_build_screen.dart';
+import 'package:classtrack/features/quiz/presentation/pages/quiz_screen.dart';
 
 class QuizEntryScreen extends StatefulWidget {
   const QuizEntryScreen({super.key});

@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import '../../../core/constants/app_constants.dart';
-import 'attendance_record.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/attendance/data/attendance_record.dart';
 
 /// Result returned by the `submitAttendance` Cloud Function.
 class AttendanceResult {

@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../quiz/data/models/quiz_question_model.dart';
-import 'attendance_session.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
 
 class SessionRepository {
   SessionRepository(this._db, this._functions);

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../data/class_info.dart';
-import '../data/class_repository.dart';
-import '../data/mock_classes.dart';
+import 'package:classtrack/features/classes/data/class_info.dart';
+import 'package:classtrack/features/classes/data/class_repository.dart';
+import 'package:classtrack/features/classes/data/mock_classes.dart';
 
 enum TeacherClassesStatus { loading, ready, error }
 
