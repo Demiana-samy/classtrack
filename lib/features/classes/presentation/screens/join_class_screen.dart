@@ -14,8 +14,7 @@ class JoinClassScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          sl<JoinClassViewModel>(),
+      create: (_) => sl<JoinClassViewModel>(),
       child: const _JoinClassView(),
     );
   }

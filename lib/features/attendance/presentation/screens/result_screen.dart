@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:classtrack/core/animations/animated_count.dart';
+import 'package:classtrack/core/animations/shake.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/router/app_routes.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
@@ -48,21 +50,22 @@ class ResultScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              if (accepted) const _AcceptedMark() else const _RejectedMark(),
+              if (accepted)
+                const _AcceptedMark()
+              else
+                const Shake(shakeOnMount: true, child: _RejectedMark()),
               const SizedBox(height: 24),
               Text(
                 accepted ? 'Accepted' : 'Not accepted',
                 textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
               ),
               if (!accepted) ...[
                 const SizedBox(height: 8),
                 Text(
                   AttendanceReasons.message(reason),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: AppColors.muted, fontSize: 16, height: 1.4),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 16, height: 1.4),
                 ),
               ],
               if (distance != null) ...[
@@ -83,11 +86,18 @@ class ResultScreen extends StatelessWidget {
               ],
               if (accepted && score != null) ...[
                 const SizedBox(height: 20),
-                Text(
-                  '$score/${AppConstants.quizQuestionCount}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 32, fontWeight: FontWeight.w600),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedCount(
+                      value: score!,
+                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
+                    ),
+                    const Text(
+                      '/${AppConstants.quizQuestionCount}',
+                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
+                    ),
+                  ],
                 ),
               ],
               const Spacer(),
@@ -131,16 +141,18 @@ class _AcceptedMark extends StatefulWidget {
   State<_AcceptedMark> createState() => _AcceptedMarkState();
 }
 
-class _AcceptedMarkState extends State<_AcceptedMark>
-    with SingleTickerProviderStateMixin {
+class _AcceptedMarkState extends State<_AcceptedMark> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 650),
   )..forward();
 
-  late final Animation<double> _scale = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.elasticOut,
+  /// Explicit animation: AnimationController + Tween (0 -> 1) with an elastic curve.
+  late final Animation<double> _scale = Tween<double>(begin: 0, end: 1).animate(
+    CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
+  );
+  late final Animation<double> _fade = Tween<double>(begin: 0, end: 1).animate(
+    CurvedAnimation(parent: _controller, curve: const Interval(0, 0.4)),
   );
 
   @override
@@ -154,7 +166,7 @@ class _AcceptedMarkState extends State<_AcceptedMark>
     return ScaleTransition(
       scale: _scale,
       child: FadeTransition(
-        opacity: _controller,
+        opacity: _fade,
         child: Container(
           width: 96,
           height: 96,

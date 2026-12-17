@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:classtrack/core/animations/fade_slide_in.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/di/injection.dart';
 import 'package:classtrack/core/router/app_routes.dart';
@@ -17,8 +18,7 @@ class TeacherHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final teacherId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => sl<TeacherClassesViewModel>()
-        ..init(teacherId),
+      create: (_) => sl<TeacherClassesViewModel>()..init(teacherId),
       child: const _TeacherHomeView(),
     );
   }
@@ -55,9 +55,9 @@ class _TeacherHomeView extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthViewModel>().logout(),
+            tooltip: 'My profile',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
           ),
         ],
       ),
@@ -104,11 +104,14 @@ class _TeacherHomeView extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              for (final c in state.classes)
-                _ClassCard(
-                  info: c,
-                  students: state.studentCounts[c.id],
-                  onTap: () => _open(context, AppRoutes.classDetails, arguments: c.id),
+              for (final (i, c) in state.classes.indexed)
+                FadeSlideIn(
+                  index: i,
+                  child: _ClassCard(
+                    info: c,
+                    students: state.studentCounts[c.id],
+                    onTap: () => _open(context, AppRoutes.classDetails, arguments: c.id),
+                  ),
                 ),
             ],
           );
@@ -147,9 +150,11 @@ class _ClassCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(info.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(info.name,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       if (subtitle.isNotEmpty)
-                        Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                        Text(subtitle,
+                            style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                       const SizedBox(height: 4),
                       Text(
                         'Code ${info.joinCode}',

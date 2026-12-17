@@ -18,7 +18,7 @@ class AttendanceReasons {
       case noGps:
         return 'Location was not available.';
       case outOfRange:
-        return 'You are too far from the classroom.';
+        return 'Outside allowed area. You are too far from the classroom.';
       case alreadyAttended:
         return 'You already punched in.';
       case quizIncomplete:

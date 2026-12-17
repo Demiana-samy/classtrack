@@ -47,8 +47,7 @@ class QuizProgressIndicator extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           AppStrings.questionOf(currentIndex + 1, totalCount),
-          style: AppTextStyles.withColor(
-              AppTextStyles.cairo15W500, AppColors.muted),
+          style: AppTextStyles.withColor(AppTextStyles.cairo15W500, AppColors.muted),
         ),
       ],
     );

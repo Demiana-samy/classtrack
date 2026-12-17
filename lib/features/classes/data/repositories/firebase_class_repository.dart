@@ -34,14 +34,11 @@ class FirebaseClassRepository implements ClassRepository {
       }, fallback: 'Could not create the class. Check your connection.');
 
   @override
-  Stream<List<ClassInfo>> watchTeacherClasses(String teacherId) => _db
-      .collection(Col.classes)
-      .where('teacherID', isEqualTo: teacherId)
-      .snapshots()
-      .map(
-        (q) => q.docs.map((d) => ClassInfoModel.fromMap(d.id, d.data())).toList()
-          ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
-      );
+  Stream<List<ClassInfo>> watchTeacherClasses(String teacherId) =>
+      _db.collection(Col.classes).where('teacherID', isEqualTo: teacherId).snapshots().map(
+            (q) => q.docs.map((d) => ClassInfoModel.fromMap(d.id, d.data())).toList()
+              ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+          );
 
   /// Aggregate count: no enrollment documents are downloaded.
   @override
@@ -119,16 +116,14 @@ class FirebaseClassRepository implements ClassRepository {
       });
 
   @override
-  Stream<List<String>> watchStudentClassIds(String studentId) => _enrollmentsOfStudent(studentId)
-      .snapshots()
-      .map((q) => q.docs
+  Stream<List<String>> watchStudentClassIds(String studentId) =>
+      _enrollmentsOfStudent(studentId).snapshots().map((q) => q.docs
           .map((d) => d.data()['classID'] as String? ?? '')
           .where((id) => id.isNotEmpty)
           .toList());
 
   @override
-  Future<Map<String, DateTime?>> fetchStudentJoinDates(String studentId) =>
-      guardFirebase(() async {
+  Future<Map<String, DateTime?>> fetchStudentJoinDates(String studentId) => guardFirebase(() async {
         final q = await _enrollmentsOfStudent(studentId).get();
         return {
           for (final d in q.docs)

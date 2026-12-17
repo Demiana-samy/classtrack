@@ -127,7 +127,11 @@ class SessionResults {
     final quiz = session.mode == Modes.quiz;
     final b = StringBuffer()
       ..writeln([
-        'Class', 'Session ID', 'Student', 'Student ID', 'Distance (m)',
+        'Class',
+        'Session ID',
+        'Student',
+        'Student ID',
+        'Distance (m)',
         if (quiz) 'Quiz',
         if (quiz) 'Score',
         'Attendance',

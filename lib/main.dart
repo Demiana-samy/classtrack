@@ -13,8 +13,7 @@ import 'package:classtrack/firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     setupDi();
     final auth = sl<AuthViewModel>()..start();
     runApp(ClassTrackApp(auth: auth));
@@ -79,7 +78,7 @@ class BootstrapErrorApp extends StatelessWidget {
         body: Column(
           children: [
             const SizedBox(height: 48),
-            const AppLogo(size: 72),
+            const AppLogo(size: 72, hero: false),
             Expanded(
               child: ErrorView(
                 title: 'Could not start ClassTrack',

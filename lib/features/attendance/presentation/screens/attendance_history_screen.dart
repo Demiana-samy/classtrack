@@ -16,8 +16,7 @@ class AttendanceHistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final studentId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => sl<AttendanceHistoryViewModel>()
-        ..load(studentId),
+      create: (_) => sl<AttendanceHistoryViewModel>()..load(studentId),
       child: _HistoryView(studentId: studentId),
     );
   }
@@ -55,9 +54,11 @@ class _HistoryView extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    _Counter(label: 'Present', value: state.count('present'), color: AppColors.success),
+                    _Counter(
+                        label: 'Present', value: state.count('present'), color: AppColors.success),
                     const SizedBox(width: 8),
-                    _Counter(label: 'Rejected', value: state.count('rejected'), color: AppColors.danger),
+                    _Counter(
+                        label: 'Rejected', value: state.count('rejected'), color: AppColors.danger),
                     const SizedBox(width: 8),
                     _Counter(label: 'Absent', value: state.count('absent'), color: AppColors.muted),
                   ],

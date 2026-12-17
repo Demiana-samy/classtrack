@@ -31,12 +31,10 @@ class QuestionInputField extends StatelessWidget {
       ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle:
-            AppTextStyles.withColor(AppTextStyles.cairo15W400, AppColors.muted),
+        hintStyle: AppTextStyles.withColor(AppTextStyles.cairo15W400, AppColors.muted),
         filled: true,
         fillColor: AppColors.card,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.border),

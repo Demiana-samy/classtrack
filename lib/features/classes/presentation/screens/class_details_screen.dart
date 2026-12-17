@@ -22,8 +22,7 @@ class ClassDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ClassDetailsViewModel>()
-        ..init(classId),
+      create: (_) => sl<ClassDetailsViewModel>()..init(classId),
       child: _ClassDetailsView(classId: classId),
     );
   }
@@ -135,8 +134,7 @@ class _CodeRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          if (semester.isNotEmpty)
-            Text(semester, style: const TextStyle(color: AppColors.muted)),
+          if (semester.isNotEmpty) Text(semester, style: const TextStyle(color: AppColors.muted)),
           const Spacer(),
           Text('Code $code', style: const TextStyle(color: AppColors.success, letterSpacing: 1)),
           IconButton(

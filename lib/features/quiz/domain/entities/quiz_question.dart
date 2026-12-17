@@ -26,8 +26,7 @@ class QuizDraftValidator {
   static const questionCount = AppConstants.quizQuestionCount;
   static const optionCount = 4;
 
-  static bool isValid(List<QuizQuestion> questions) =>
-      validate(questions).isEmpty;
+  static bool isValid(List<QuizQuestion> questions) => validate(questions).isEmpty;
 
   static List<String> validate(List<QuizQuestion> questions) {
     final errors = <String>[];

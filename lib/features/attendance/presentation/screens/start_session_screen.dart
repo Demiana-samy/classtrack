@@ -26,8 +26,7 @@ class StartSessionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<StartSessionViewModel>()
-        ..init(classId: classId, questions: questions),
+      create: (_) => sl<StartSessionViewModel>()..init(classId: classId, questions: questions),
       child: _StartSessionView(classId: classId),
     );
   }

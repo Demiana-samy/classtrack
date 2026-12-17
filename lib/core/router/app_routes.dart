@@ -8,6 +8,7 @@ import 'package:classtrack/features/attendance/presentation/screens/result_scree
 import 'package:classtrack/features/attendance/presentation/screens/session_results_screen.dart';
 import 'package:classtrack/features/attendance/presentation/screens/start_session_screen.dart';
 import 'package:classtrack/features/auth/presentation/screens/login_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/profile_screen.dart';
 import 'package:classtrack/features/auth/presentation/screens/register_screen.dart';
 import 'package:classtrack/features/auth/presentation/screens/splash_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/class_details_screen.dart';
@@ -23,6 +24,7 @@ class AppRoutes {
   static const splash = 'splash';
   static const login = 'login';
   static const register = 'register';
+  static const profile = 'profile';
 
   static const teacherHome = 'teacher';
   static const createClass = 'teacher/create-class';
@@ -43,6 +45,7 @@ class AppRoutes {
     splash: (context) => const SplashScreen(),
     login: (context) => const LoginScreen(),
     register: (context) => const RegisterScreen(),
+    profile: (context) => const ProfileScreen(),
     teacherHome: (context) => const TeacherHomeScreen(),
     createClass: (context) => const CreateClassScreen(),
     studentHome: (context) => const StudentHomeScreen(),
@@ -63,9 +66,7 @@ class AppRoutes {
         return _page(
           settings,
           StartSessionScreen(
-            classId: _stringFrom(args, 'classId') ??
-                _stringArg(settings.arguments) ??
-                '',
+            classId: _stringFrom(args, 'classId') ?? _stringArg(settings.arguments) ?? '',
             questions: _questionsArg(args?['questions']),
           ),
         );
@@ -94,8 +95,7 @@ class AppRoutes {
         return _page(
           settings,
           QuizScreen(
-            sessionId: _stringFrom(args, 'sessionId') ??
-                _stringArg(settings.arguments),
+            sessionId: _stringFrom(args, 'sessionId') ?? _stringArg(settings.arguments),
             questions: _questionsArg(args?['questions']),
           ),
         );
@@ -106,16 +106,14 @@ class AppRoutes {
     }
   }
 
-  static MaterialPageRoute<dynamic> _page(
-      RouteSettings settings, Widget child) {
+  static MaterialPageRoute<dynamic> _page(RouteSettings settings, Widget child) {
     return MaterialPageRoute<dynamic>(
       settings: settings,
       builder: (_) => child,
     );
   }
 
-  static String? _stringArg(Object? arguments) =>
-      arguments is String ? arguments : null;
+  static String? _stringArg(Object? arguments) => arguments is String ? arguments : null;
 
   static Map<String, dynamic>? _mapArg(Object? arguments) =>
       arguments is Map ? Map<String, dynamic>.from(arguments) : null;

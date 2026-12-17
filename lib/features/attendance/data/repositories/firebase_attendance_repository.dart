@@ -36,16 +36,17 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
       });
 
   /// The `teacherID` filter is required: rules only allow the teacher's own records.
-  Query<Map<String, dynamic>> _ofSession(String sessionId, String teacherId) => _records
-      .where('sessionID', isEqualTo: sessionId)
-      .where('teacherID', isEqualTo: teacherId);
+  Query<Map<String, dynamic>> _ofSession(String sessionId, String teacherId) =>
+      _records.where('sessionID', isEqualTo: sessionId).where('teacherID', isEqualTo: teacherId);
 
   @override
-  Stream<List<AttendanceRecord>> watchSessionRecords(String sessionId, {required String teacherId}) =>
+  Stream<List<AttendanceRecord>> watchSessionRecords(String sessionId,
+          {required String teacherId}) =>
       _ofSession(sessionId, teacherId).snapshots().map(_toRecords);
 
   @override
-  Future<List<AttendanceRecord>> fetchSessionRecords(String sessionId, {required String teacherId}) =>
+  Future<List<AttendanceRecord>> fetchSessionRecords(String sessionId,
+          {required String teacherId}) =>
       guardFirebase(() async => _toRecords(await _ofSession(sessionId, teacherId).get()));
 
   /// Rules allow `studentID == me` only.

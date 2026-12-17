@@ -16,8 +16,7 @@ class CreateClassScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          sl<CreateClassViewModel>(),
+      create: (_) => sl<CreateClassViewModel>(),
       child: const _CreateClassView(),
     );
   }
@@ -97,8 +96,7 @@ class _CreateClassViewState extends State<_CreateClassView> {
                   AppTextField(
                     controller: _semester,
                     label: 'Semester (e.g. Fall 2026)',
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Enter the semester' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter the semester' : null,
                   ),
                   const SizedBox(height: 20),
                   JoinCodeCard(
