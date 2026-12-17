@@ -1,6 +1,6 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:classtrack/core/config/firebase_setup.dart';
 import 'package:classtrack/core/di/injection.dart';
 import 'package:classtrack/core/error/error_messages.dart';
 import 'package:classtrack/core/router/app_router.dart';
@@ -8,12 +8,11 @@ import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/widgets/app_logo.dart';
 import 'package:classtrack/core/widgets/error_view.dart';
 import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
-import 'package:classtrack/firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await initFirebase();
     setupDi();
     final auth = sl<AuthViewModel>()..start();
     runApp(ClassTrackApp(auth: auth));

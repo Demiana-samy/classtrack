@@ -49,6 +49,10 @@ class AppTheme {
       ),
       textTheme: textTheme,
       primaryTextTheme: textTheme,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.card,
+        contentTextStyle: AppTextStyles.withColor(AppTextStyles.cairo14W400, Colors.white),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.bg,
         elevation: 0,

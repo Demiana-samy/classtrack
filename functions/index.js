@@ -9,7 +9,7 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
-const { Timestamp } = admin.firestore;
+const { Timestamp } = require("firebase-admin/firestore");
 
 const SESSION_MS = 2 * 60 * 1000; // exactly 2 minutes
 const QUIZ_QUESTIONS = 5;
