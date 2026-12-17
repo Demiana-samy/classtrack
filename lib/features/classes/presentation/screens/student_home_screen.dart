@@ -77,7 +77,8 @@ class _StudentHomeView extends StatelessWidget {
                 switchInCurve: Curves.easeOutBack,
                 transitionBuilder: (child, a) => FadeTransition(
                   opacity: a,
-                  child: SizeTransition(sizeFactor: a, alignment: Alignment.topCenter, child: child),
+                  child:
+                      SizeTransition(sizeFactor: a, alignment: Alignment.topCenter, child: child),
                 ),
                 child: live.isEmpty
                     ? const _NoSessionCard(key: ValueKey('no-session'))

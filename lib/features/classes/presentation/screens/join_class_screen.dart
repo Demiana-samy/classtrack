@@ -1,5 +1,8 @@
 import 'package:classtrack/features/classes/domain/logic/join_code.dart';
 import 'package:flutter/material.dart';
+import 'package:classtrack/core/animations/fade_slide_in.dart';
+import 'package:classtrack/core/animations/shake.dart';
+import 'package:classtrack/features/classes/presentation/screens/scan_join_qr_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/di/injection.dart';
@@ -38,6 +41,25 @@ class _JoinClassViewState extends State<_JoinClassView> {
     super.dispose();
   }
 
+  Future<void> _scanQr() async {
+    final vm = context.read<JoinClassViewModel>();
+    _focus.unfocus();
+    final result = await Navigator.of(context).push<QrScanResult>(
+      MaterialPageRoute(builder: (_) => const ScanJoinQrScreen()),
+    );
+    if (result == null || !mounted) return;
+    await vm.joinFromQr(result.rawValue, scanTime: result.latency);
+  }
+
+  /// Keeps the hidden text field in sync when the code comes from the QR scan.
+  void _syncField(String code) {
+    if (_controller.text == code) return;
+    _controller.value = TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
+  }
+
   void _onChanged(String raw) {
     final code = JoinCode.normalize(raw);
     if (code != raw) {
@@ -51,7 +73,9 @@ class _JoinClassViewState extends State<_JoinClassView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<JoinClassViewModel, JoinClassState>(
+    return BlocConsumer<JoinClassViewModel, JoinClassState>(
+      listenWhen: (p, c) => p.code != c.code,
+      listener: (context, state) => _syncField(state.code),
       builder: (context, state) {
         final cubit = context.read<JoinClassViewModel>();
         final joined = state.status == JoinStatus.joined;
@@ -68,38 +92,55 @@ class _JoinClassViewState extends State<_JoinClassView> {
                     style: TextStyle(color: AppColors.muted, fontSize: 15),
                   ),
                   const SizedBox(height: 20),
-                  _CodeBoxes(
-                    code: state.code,
-                    focused: !joined,
-                    error: state.status == JoinStatus.failed,
-                    onTap: () => _focus.requestFocus(),
-                    field: TextField(
-                      key: const Key('join-code-field'),
-                      controller: _controller,
-                      focusNode: _focus,
-                      autofocus: true,
-                      enabled: !joined && state.status != JoinStatus.joining,
-                      textCapitalization: TextCapitalization.characters,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      showCursor: false,
-                      maxLength: JoinClassState.codeLength,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
-                      ],
-                      onChanged: _onChanged,
-                      onSubmitted: (_) => cubit.join(),
-                      style: const TextStyle(color: Colors.transparent),
-                      decoration: const InputDecoration(
-                        counterText: '',
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
-                        filled: false,
+                  Shake(
+                    trigger: state.status == JoinStatus.failed ? state.error : null,
+                    child: _CodeBoxes(
+                      code: state.code,
+                      focused: !joined,
+                      error: state.status == JoinStatus.failed,
+                      onTap: () => _focus.requestFocus(),
+                      field: TextField(
+                        key: const Key('join-code-field'),
+                        controller: _controller,
+                        focusNode: _focus,
+                        autofocus: true,
+                        enabled: !joined && state.status != JoinStatus.joining,
+                        textCapitalization: TextCapitalization.characters,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        showCursor: false,
+                        maxLength: JoinClassState.codeLength,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                        ],
+                        onChanged: _onChanged,
+                        onSubmitted: (_) => cubit.join(),
+                        style: const TextStyle(color: Colors.transparent),
+                        decoration: const InputDecoration(
+                          counterText: '',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  if (!joined)
+                    OutlinedButton.icon(
+                      key: const Key('scan-qr-button'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.muted,
+                        side: const BorderSide(color: AppColors.primaryDark),
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: state.status == JoinStatus.joining ? null : _scanQr,
+                      icon: const Icon(Icons.qr_code_scanner),
+                      label: const Text('Scan QR code instead'),
+                    ),
                   const SizedBox(height: 16),
                   if (state.status == JoinStatus.failed && state.error != null)
                     _StatusRow(
@@ -108,13 +149,24 @@ class _JoinClassViewState extends State<_JoinClassView> {
                       text: state.error!,
                     ),
                   if (joined)
-                    _StatusRow(
-                      icon: Icons.check_circle,
-                      color: AppColors.success,
-                      text: state.alreadyJoined
-                          ? 'You are already in ${state.className}'
-                          : 'Joined ${state.className}',
+                    FadeSlideIn(
+                      child: _StatusRow(
+                        icon: Icons.check_circle,
+                        color: AppColors.success,
+                        text: state.alreadyJoined
+                            ? 'You are already in ${state.className}'
+                            : 'Joined ${state.className}',
+                      ),
                     ),
+                  if (state.scanTime != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'QR read on-device by ML Kit in ${state.scanTime!.inMilliseconds} ms',
+                      key: const Key('scan-latency'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
+                  ],
                   const Spacer(),
                   joined
                       ? PrimaryButton(
@@ -173,7 +225,9 @@ class _CodeBoxes extends StatelessWidget {
                           ? AppColors.primary
                           : AppColors.border;
                   return Expanded(
-                    child: Container(
+                    // Implicit animation: the border slides to the next box as you type.
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
                       margin: EdgeInsets.only(right: i < JoinClassState.codeLength - 1 ? 8 : 0),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
