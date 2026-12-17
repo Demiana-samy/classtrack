@@ -72,6 +72,7 @@ class ErrorMessages {
       case 'too-many-requests':
         return 'Too many attempts. Wait a moment and try again.';
       case 'operation-not-allowed':
+      case 'configuration-not-found':
         return 'Email sign-in is not enabled on this Firebase project.';
       default:
         return 'Could not sign in. Please try again.';

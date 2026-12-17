@@ -63,6 +63,40 @@ test/                unit/, viewmodels/, widgets/, fakes/
 ```
 Dependency direction: `Screen -> ViewModel -> Repository interface <- Firebase repository`. Screens never touch Firebase.
 
+## Run locally (free, any laptop, no Blaze plan)
+
+The whole backend (Auth, Firestore, Cloud Functions) runs on the laptop with the
+Firebase Emulator Suite, and the app opens in Chrome. No Firebase login and no credit card.
+
+**Install once:** [Flutter](https://docs.flutter.dev/get-started/install), [Node.js 20+](https://nodejs.org),
+[Java 21+](https://adoptium.net) (the Firestore emulator needs it; Android Studio's bundled Java also works),
+and Google Chrome.
+
+**Run (Windows):** double-click `run.bat`, or from the project folder:
+
+```
+run.bat
+```
+
+It installs the Firebase CLI and the Functions packages if missing, opens the emulators in a
+second window, then starts the app in Chrome. Close the emulator window with Ctrl+C to keep the
+data: accounts and classes are saved in `emulator-data/` and loaded next time.
+
+**Run by hand (any OS):**
+
+```
+npm --prefix functions install
+firebase emulators:start --project demo-classtrack      # terminal 1
+flutter run -d chrome --dart-define=USE_EMULATOR=true   # terminal 2
+```
+
+In VS Code, pick **ClassTrack (Chrome + local emulators)** in Run and Debug and press F5
+(start the emulators first). Emulator UI (users, data, function logs): http://localhost:4000
+
+Notes: without `USE_EMULATOR=true` the app uses the real Firebase project. Scheduled
+functions (auto-closing expired sessions) do not fire in the emulator; sessions are still
+checked against their expiry time on the server. QR scanning needs a phone camera.
+
 ## Setup (every team member)
 1. Install Flutter, Android Studio, Node.js 20, Firebase CLI (`npm i -g firebase-tools`).
 2. `git clone <repo-url> && cd classtrack && flutter pub get`
