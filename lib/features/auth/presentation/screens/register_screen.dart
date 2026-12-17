@@ -56,8 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           leading: BackButton(
-            onPressed: () =>
-                Navigator.of(context).pushReplacementNamed(AppRoutes.login),
+            onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.login),
           ),
         ),
         body: SafeArea(
@@ -80,27 +79,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   AppTextField(
                     controller: _name,
                     label: 'Full name',
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Enter your name'
-                        : null,
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
                   ),
                   const SizedBox(height: 14),
                   AppTextField(
                     controller: _email,
                     label: 'Email',
                     keyboardType: TextInputType.emailAddress,
-                    validator: (v) => (v == null || !v.contains('@'))
-                        ? 'Enter a valid email'
-                        : null,
+                    validator: (v) =>
+                        (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
                   ),
                   if (_role == Roles.student) ...[
                     const SizedBox(height: 14),
                     AppTextField(
                       controller: _studentId,
                       label: 'Student ID',
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? 'Enter your student ID'
-                          : null,
+                      validator: (v) =>
+                          (v == null || v.trim().isEmpty) ? 'Enter your student ID' : null,
                     ),
                   ],
                   const SizedBox(height: 14),
@@ -108,8 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _password,
                     label: 'Password',
                     obscure: true,
-                    validator: (v) =>
-                        (v == null || v.length < 6) ? 'Min 6 characters' : null,
+                    validator: (v) => (v == null || v.length < 6) ? 'Min 6 characters' : null,
                   ),
                   const SizedBox(height: 24),
                   PrimaryButton(

@@ -67,17 +67,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _email,
                     label: 'Email',
                     keyboardType: TextInputType.emailAddress,
-                    validator: (v) => (v == null || !v.contains('@'))
-                        ? 'Enter a valid email'
-                        : null,
+                    validator: (v) =>
+                        (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
                   ),
                   const SizedBox(height: 14),
                   AppTextField(
                     controller: _password,
                     label: 'Password',
                     obscure: true,
-                    validator: (v) =>
-                        (v == null || v.length < 6) ? 'Min 6 characters' : null,
+                    validator: (v) => (v == null || v.length < 6) ? 'Min 6 characters' : null,
                   ),
                   const SizedBox(height: 24),
                   PrimaryButton(
@@ -87,8 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                   TextButton(
-                    onPressed: () => Navigator.of(context)
-                        .pushReplacementNamed(AppRoutes.register),
+                    onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.register),
                     child: const Text('New here? Create account'),
                   ),
                 ],

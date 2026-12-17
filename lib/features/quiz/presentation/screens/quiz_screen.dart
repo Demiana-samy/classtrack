@@ -220,8 +220,7 @@ class _QuizScreenState extends State<QuizScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: PrimaryButton(
-                label:
-                    isLastQuestion ? AppStrings.submit : AppStrings.saveAndNext,
+                label: isLastQuestion ? AppStrings.submit : AppStrings.saveAndNext,
                 onPressed: isLastQuestion ? _handleSubmit : _handleNext,
               ),
             ),
@@ -246,8 +245,7 @@ class _TimerChip extends StatelessWidget {
         : s <= 30
             ? AppColors.warning
             : AppColors.success;
-    final label =
-        '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+    final label = '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
     return Container(
       key: const Key('quiz-timer'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

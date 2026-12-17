@@ -50,5 +50,6 @@ class AttendanceSession extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, classId, mode, radius, startTime, expiryTime, status, latitude, longitude];
+  List<Object?> get props =>
+      [id, classId, mode, radius, startTime, expiryTime, status, latitude, longitude];
 }

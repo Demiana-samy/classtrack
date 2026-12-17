@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:classtrack/core/animations/animated_count.dart';
+import 'package:classtrack/core/animations/fade_slide_in.dart';
+import 'package:classtrack/core/animations/pulse.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/di/injection.dart';
@@ -20,8 +23,7 @@ class LiveDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final teacherId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => sl<LiveDashboardViewModel>()
-        ..init(sessionId: sessionId, teacherId: teacherId),
+      create: (_) => sl<LiveDashboardViewModel>()..init(sessionId: sessionId, teacherId: teacherId),
       child: _LiveView(sessionId: sessionId),
     );
   }
@@ -32,8 +34,8 @@ class _LiveView extends StatelessWidget {
 
   final String sessionId;
 
-  void _results(BuildContext context) => Navigator.of(context)
-      .pushReplacementNamed(AppRoutes.sessionResults, arguments: sessionId);
+  void _results(BuildContext context) =>
+      Navigator.of(context).pushReplacementNamed(AppRoutes.sessionResults, arguments: sessionId);
 
   Future<void> _confirmEnd(BuildContext context) async {
     final cubit = context.read<LiveDashboardViewModel>();
@@ -132,7 +134,8 @@ class _LiveView extends StatelessWidget {
                       children: [
                         Icon(Icons.lock_clock, color: AppColors.muted, size: 18),
                         SizedBox(width: 8),
-                        Text('Session ended. No more punch-ins.', style: TextStyle(color: AppColors.muted)),
+                        Text('Session ended. No more punch-ins.',
+                            style: TextStyle(color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -147,10 +150,14 @@ class _LiveView extends StatelessWidget {
                       : ListView.builder(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           itemCount: attempts.length,
-                          itemBuilder: (context, i) => _AttemptRow(
-                            record: attempts[i],
-                            name: state.nameOf(attempts[i].studentId),
-                            radius: session.radius,
+                          // New punch-ins slide in at the top as the stream updates.
+                          itemBuilder: (context, i) => FadeSlideIn(
+                            key: ValueKey(attempts[i].studentId),
+                            child: _AttemptRow(
+                              record: attempts[i],
+                              name: state.nameOf(attempts[i].studentId),
+                              radius: session.radius,
+                            ),
                           ),
                         ),
                 ),
@@ -201,13 +208,20 @@ class _TimerChip extends StatelessWidget {
     final label = open
         ? '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}'
         : 'Ended';
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (open) ...[PulsingDot(color: color, size: 6), const SizedBox(width: 6)],
+          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 }
@@ -233,7 +247,10 @@ class _PresentCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('$present', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
+              AnimatedCount(
+                value: present,
+                style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(width: 6),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -242,13 +259,19 @@ class _PresentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
+          // Implicit: the bar grows smoothly every time a student punches in.
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: fraction,
-              minHeight: 6,
-              backgroundColor: AppColors.border,
-              color: AppColors.success,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: fraction),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 6,
+                backgroundColor: AppColors.border,
+                color: AppColors.success,
+              ),
             ),
           ),
         ],

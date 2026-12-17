@@ -14,8 +14,7 @@ abstract final class QuizFeedback {
         backgroundColor: AppColors.card,
         content: Text(
           message,
-          style: AppTextStyles.withColor(
-              AppTextStyles.cairo14W400, AppColors.danger),
+          style: AppTextStyles.withColor(AppTextStyles.cairo14W400, AppColors.danger),
         ),
       ),
     );
@@ -29,8 +28,7 @@ abstract final class QuizFeedback {
         backgroundColor: AppColors.card,
         content: Text(
           message,
-          style: AppTextStyles.withColor(
-              AppTextStyles.cairo14W400, AppColors.success),
+          style: AppTextStyles.withColor(AppTextStyles.cairo14W400, AppColors.success),
         ),
       ),
     );
@@ -47,17 +45,14 @@ abstract final class QuizFeedback {
         final onSurface = Theme.of(dialogContext).colorScheme.onSurface;
         return AlertDialog(
           backgroundColor: AppColors.card,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             AppStrings.quizCreatedTitle,
-            style:
-                AppTextStyles.withColor(AppTextStyles.cairo20W600, onSurface),
+            style: AppTextStyles.withColor(AppTextStyles.cairo20W600, onSurface),
           ),
           content: Text(
             AppStrings.quizCreatedMessage,
-            style: AppTextStyles.withColor(
-                AppTextStyles.cairo14W400, AppColors.muted),
+            style: AppTextStyles.withColor(AppTextStyles.cairo14W400, AppColors.muted),
           ),
           actions: [
             TextButton(
@@ -67,8 +62,7 @@ abstract final class QuizFeedback {
               },
               child: Text(
                 AppStrings.finish,
-                style: AppTextStyles.withColor(
-                    AppTextStyles.cairo14W600, AppColors.primary),
+                style: AppTextStyles.withColor(AppTextStyles.cairo14W600, AppColors.primary),
               ),
             ),
           ],

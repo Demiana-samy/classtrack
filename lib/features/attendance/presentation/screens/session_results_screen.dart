@@ -24,8 +24,8 @@ class SessionResultsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final teacherId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => sl<SessionResultsViewModel>()
-        ..load(sessionId: sessionId, teacherId: teacherId),
+      create: (_) =>
+          sl<SessionResultsViewModel>()..load(sessionId: sessionId, teacherId: teacherId),
       child: _ResultsView(sessionId: sessionId, teacherId: teacherId),
     );
   }
@@ -68,7 +68,8 @@ class _ResultsView extends StatelessWidget {
                 message: 'This session does not exist anymore.',
               );
             case ResultsStatus.error:
-              return ErrorView(message: state.error ?? 'Could not load the results.', onRetry: reload);
+              return ErrorView(
+                  message: state.error ?? 'Could not load the results.', onRetry: reload);
             case ResultsStatus.ready:
               break;
           }
@@ -100,7 +101,8 @@ class _ResultsView extends StatelessWidget {
                           children: [
                             _Counter(value: r.present, label: 'present', color: AppColors.success),
                             const SizedBox(width: 8),
-                            _Counter(value: r.rejected, label: 'rejected', color: AppColors.warning),
+                            _Counter(
+                                value: r.rejected, label: 'rejected', color: AppColors.warning),
                             const SizedBox(width: 8),
                             _Counter(value: r.absent, label: 'absent', color: AppColors.danger),
                           ],
@@ -162,7 +164,8 @@ class _Counter extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text('$value', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: color)),
+            Text('$value',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: color)),
             Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
           ],
         ),

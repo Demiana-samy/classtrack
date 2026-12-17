@@ -86,9 +86,7 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
       // Absent rows only for classes I am still enrolled in.
       final sessionLists = await Future.wait(
         enrolled.map(
-          (id) => _sessions
-              .fetchSessionHistory(id)
-              .catchError((_) => <AttendanceSession>[]),
+          (id) => _sessions.fetchSessionHistory(id).catchError((_) => <AttendanceSession>[]),
         ),
       );
 

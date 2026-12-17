@@ -31,6 +31,13 @@ class AppTheme {
           borderSide: BorderSide(color: c),
         );
     return ThemeData(
+      // Every screen change fades + zooms (same on Android and iOS).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+        },
+      ),
       useMaterial3: true,
       brightness: Brightness.dark,
       fontFamily: AppTextStyles.fontFamily,

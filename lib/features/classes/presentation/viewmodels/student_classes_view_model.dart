@@ -29,9 +29,8 @@ class StudentClassesState extends Equatable {
 
   /// Assignment section 4: every enrolled student sees active sessions,
   /// wherever they are. Location is only checked when they punch in.
-  List<AttendanceSession> get liveSessions =>
-      sessions.where((s) => s.isOpenAt(now)).toList()
-        ..sort((a, b) => a.expiryTime.compareTo(b.expiryTime));
+  List<AttendanceSession> get liveSessions => sessions.where((s) => s.isOpenAt(now)).toList()
+    ..sort((a, b) => a.expiryTime.compareTo(b.expiryTime));
 
   String classNameOf(String classId) {
     for (final c in classes) {
@@ -93,9 +92,9 @@ class StudentClassesViewModel extends Cubit<StudentClassesState> {
 
   void _listen() {
     _idsSub = _classes.watchStudentClassIds(_studentId).listen(
-      _onClassIds,
-      onError: (_) => _fail('Could not load your classes. Check your connection.'),
-    );
+          _onClassIds,
+          onError: (_) => _fail('Could not load your classes. Check your connection.'),
+        );
   }
 
   Future<void> _onClassIds(List<String> ids) async {

@@ -43,12 +43,9 @@ class StartSessionState extends Equatable {
   final String? sessionId;
 
   bool get isQuiz => mode == Modes.quiz;
-  bool get hasValidQuiz =>
-      questions != null && QuizDraftValidator.isValid(questions!);
+  bool get hasValidQuiz => questions != null && QuizDraftValidator.isValid(questions!);
   bool get canStart =>
-      !isStarting &&
-      locationStatus == LocationStatus.ready &&
-      (!isQuiz || hasValidQuiz);
+      !isStarting && locationStatus == LocationStatus.ready && (!isQuiz || hasValidQuiz);
 
   StartSessionState copyWith({
     String? mode,

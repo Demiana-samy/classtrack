@@ -2,9 +2,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 
-/// Circular countdown. Green > 50%, orange > 20%, red below.
-/// Compute [remaining] from the session expiryTime (server time), not the phone clock.
-class CountdownRing extends StatelessWidget {
+/// Circular countdown (EXPLICIT animation, assignment P5).
+///
+/// An [AnimationController] (with `vsync`) drives a `Tween<double>` from the
+/// current fraction down to 0 over the remaining time, so the arc shrinks
+/// smoothly at 60 fps instead of jumping once per second. The colour fades
+/// green -> orange -> red. The label always shows [remaining], which the
+/// parent computes from the server `expiryTime`, so the phone clock never
+/// decides when the session ends.
+class CountdownRing extends StatefulWidget {
   const CountdownRing({
     super.key,
     required this.remaining,
@@ -16,17 +22,66 @@ class CountdownRing extends StatelessWidget {
   final Duration total;
   final double size;
 
-  double get _fraction =>
-      (remaining.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+  @override
+  State<CountdownRing> createState() => _CountdownRingState();
+}
 
-  Color get _color {
-    if (_fraction > 0.5) return AppColors.success;
-    if (_fraction > 0.2) return AppColors.warning;
+class _CountdownRingState extends State<CountdownRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this);
+  late Animation<double> _fraction;
+  Duration _syncedRemaining = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(CountdownRing old) {
+    super.didUpdateWidget(old);
+    // Restart only when the server time and the animation drift apart (> 1 s),
+    // e.g. the teacher ended the session early or the app was in background.
+    final predicted = _syncedRemaining * (1 - _controller.value);
+    final drift = (predicted - widget.remaining).inMilliseconds.abs();
+    if (old.total != widget.total || drift > 1000) _sync();
+  }
+
+  double _fractionOf(Duration d) => widget.total.inMilliseconds == 0
+      ? 0
+      : (d.inMilliseconds / widget.total.inMilliseconds).clamp(0.0, 1.0);
+
+  void _sync() {
+    _syncedRemaining = widget.remaining;
+    _fraction = Tween<double>(begin: _fractionOf(widget.remaining), end: 0).animate(_controller);
+    if (widget.remaining > Duration.zero) {
+      _controller
+        ..duration = widget.remaining
+        ..forward(from: 0);
+    } else {
+      _controller.stop();
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose(); // always release the ticker
+    super.dispose();
+  }
+
+  static Color colorFor(double fraction) {
+    if (fraction > 0.5) {
+      return Color.lerp(AppColors.warning, AppColors.success, (fraction - 0.5) * 2)!;
+    }
+    if (fraction > 0.2) {
+      return Color.lerp(AppColors.danger, AppColors.warning, (fraction - 0.2) / 0.3)!;
+    }
     return AppColors.danger;
   }
 
   String get _label {
-    final s = remaining.inSeconds.clamp(0, 99 * 60);
+    final s = widget.remaining.inSeconds.clamp(0, 99 * 60);
     final m = (s ~/ 60).toString().padLeft(2, '0');
     final r = (s % 60).toString().padLeft(2, '0');
     return '$m:$r';
@@ -35,14 +90,23 @@ class CountdownRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _RingPainter(_fraction, _color),
+      width: widget.size,
+      height: widget.size,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final f = _fraction.value;
+          return CustomPaint(painter: _RingPainter(f, colorFor(f)), child: child);
+        },
         child: Center(
           child: Text(
             _label,
-            style: TextStyle(fontSize: size * 0.22, fontWeight: FontWeight.w500),
+            key: const Key('countdown-label'),
+            style: TextStyle(
+              fontSize: widget.size * 0.22,
+              fontWeight: FontWeight.w500,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ),
@@ -58,8 +122,7 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = size.width * 0.07;
-    final rect = Offset(stroke / 2, stroke / 2) &
-        Size(size.width - stroke, size.height - stroke);
+    final rect = Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke);
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -74,6 +137,5 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.fraction != fraction || old.color != color;
+  bool shouldRepaint(_RingPainter old) => old.fraction != fraction || old.color != color;
 }

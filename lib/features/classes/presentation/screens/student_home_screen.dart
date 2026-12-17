@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:classtrack/core/animations/fade_slide_in.dart';
+import 'package:classtrack/core/animations/pulse.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/di/injection.dart';
 import 'package:classtrack/core/router/app_routes.dart';
@@ -20,8 +22,7 @@ class StudentHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final studentId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => sl<StudentClassesViewModel>()
-        ..init(studentId),
+      create: (_) => sl<StudentClassesViewModel>()..init(studentId),
       child: const _StudentHomeView(),
     );
   }
@@ -45,9 +46,9 @@ class _StudentHomeView extends StatelessWidget {
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.attendanceHistory),
           ),
           IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthViewModel>().logout(),
+            tooltip: 'My profile',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
           ),
         ],
       ),
@@ -69,18 +70,32 @@ class _StudentHomeView extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              if (live.isEmpty)
-                const _NoSessionCard()
-              else
-                for (final s in live)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _LiveSessionCard(
-                      session: s,
-                      className: state.classNameOf(s.classId),
-                      remaining: s.remainingAt(state.now),
-                    ),
-                  ),
+              // Implicit animation: the "Session active" banner slides/fades in
+              // the moment the teacher starts a session, and out when it ends.
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 450),
+                switchInCurve: Curves.easeOutBack,
+                transitionBuilder: (child, a) => FadeTransition(
+                  opacity: a,
+                  child: SizeTransition(sizeFactor: a, alignment: Alignment.topCenter, child: child),
+                ),
+                child: live.isEmpty
+                    ? const _NoSessionCard(key: ValueKey('no-session'))
+                    : Column(
+                        key: ValueKey(live.map((s) => s.id).join()),
+                        children: [
+                          for (final s in live)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _LiveSessionCard(
+                                session: s,
+                                className: state.classNameOf(s.classId),
+                                remaining: s.remainingAt(state.now),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
               const SizedBox(height: 16),
               const Text('My classes', style: TextStyle(color: AppColors.muted)),
               const SizedBox(height: 8),
@@ -93,7 +108,8 @@ class _StudentHomeView extends StatelessWidget {
                   ),
                 )
               else
-                for (final c in state.classes) _ClassCard(info: c),
+                for (final (i, c) in state.classes.indexed)
+                  FadeSlideIn(index: i, child: _ClassCard(info: c)),
               const SizedBox(height: 8),
               const _JoinButton(),
             ],
@@ -140,8 +156,8 @@ class _LiveSessionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.sensors, color: AppColors.success, size: 18),
-                  const SizedBox(width: 6),
+                  const PulsingDot(color: AppColors.success, size: 8),
+                  const SizedBox(width: 10),
                   Text(
                     session.isQuiz ? 'Quiz session active' : 'Session active',
                     style: const TextStyle(color: AppColors.success),
@@ -183,7 +199,7 @@ class _LiveSessionCard extends StatelessWidget {
 }
 
 class _NoSessionCard extends StatelessWidget {
-  const _NoSessionCard();
+  const _NoSessionCard({super.key});
 
   @override
   Widget build(BuildContext context) {

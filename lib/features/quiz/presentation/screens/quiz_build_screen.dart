@@ -100,8 +100,7 @@ class _QuizBuildScreenState extends State<QuizBuildScreen> {
       }
     }
 
-    if (current.correctIndex < 0 ||
-        current.correctIndex >= current.optionControllers.length) {
+    if (current.correctIndex < 0 || current.correctIndex >= current.optionControllers.length) {
       QuizFeedback.showError(context, AppStrings.noCorrectOptionError);
       return false;
     }
@@ -192,9 +191,7 @@ class _QuizBuildScreenState extends State<QuizBuildScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: PrimaryButton(
-                label: isLastQuestion
-                    ? AppStrings.createQuiz
-                    : AppStrings.saveAndNext,
+                label: isLastQuestion ? AppStrings.createQuiz : AppStrings.saveAndNext,
                 onPressed: isLastQuestion ? _handleCreateQuiz : _handleNext,
               ),
             ),

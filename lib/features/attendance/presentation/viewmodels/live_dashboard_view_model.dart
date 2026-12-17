@@ -71,8 +71,7 @@ class LiveDashboardState extends Equatable {
       );
 
   @override
-  List<Object?> get props =>
-      [status, session, className, students, records, now, isEnding, error];
+  List<Object?> get props => [status, session, className, students, records, now, isEnding, error];
 }
 
 /// ViewModel of #9 Live Dashboard (FR8): who punched in, in real time
