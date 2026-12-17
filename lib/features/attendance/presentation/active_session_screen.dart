@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/countdown_ring.dart';
-import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/status_chip.dart';
-import '../../quiz/presentation/pages/quiz_screen.dart';
-import 'active_session_cubit.dart';
-import 'result_screen.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/countdown_ring.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/core/widgets/status_chip.dart';
+import 'package:classtrack/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:classtrack/features/attendance/presentation/active_session_cubit.dart';
+import 'package:classtrack/features/attendance/presentation/result_screen.dart';
 
 /// #13 Active Session — owner: Leader
 ///

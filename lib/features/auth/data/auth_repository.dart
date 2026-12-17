@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../../core/constants/app_constants.dart';
-import 'app_user.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/auth/data/app_user.dart';
 
 class AuthRepository {
   AuthRepository(this._auth, this._db);

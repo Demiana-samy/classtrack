@@ -1,12 +1,12 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/error/error_messages.dart';
-import '../../quiz/data/models/quiz_question_model.dart';
-import '../../quiz/domain/entities/quiz_question.dart';
-import '../data/location_service.dart';
-import '../data/session_repository.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
+import 'package:classtrack/features/attendance/data/location_service.dart';
+import 'package:classtrack/features/attendance/data/session_repository.dart';
 
 enum LocationStatus { loading, ready, error }
 

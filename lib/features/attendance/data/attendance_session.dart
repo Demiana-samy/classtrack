@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
-import '../../../core/constants/app_constants.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
 
 /// One document from `attendance_sessions` (written only by the startSession Cloud Function).
 class AttendanceSession extends Equatable {

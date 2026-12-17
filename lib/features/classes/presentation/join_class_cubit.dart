@@ -1,8 +1,8 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/error/error_messages.dart';
-import '../data/class_repository.dart';
+import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/features/classes/data/class_repository.dart';
 
 enum JoinStatus { editing, joining, joined, failed }
 

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../quiz/data/models/quiz_question_model.dart';
-import '../../quiz/presentation/pages/quiz_build_screen.dart';
-import 'start_session_cubit.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/router/app_routes.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/features/quiz/presentation/pages/quiz_build_screen.dart';
+import 'package:classtrack/features/attendance/presentation/start_session_cubit.dart';
 
 /// #7 Start Session — owner: Leader
 ///

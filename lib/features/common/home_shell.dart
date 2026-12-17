@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
 
 /// Temporary home for both roles. Teacher/Student owners replace this with the real home screens.
 class HomeShell extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
 
 /// Placeholder body for screens that are not built yet.
 /// Replace the contents of your screen file; do not edit `app_router.dart`.

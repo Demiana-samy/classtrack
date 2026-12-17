@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../attendance/data/attendance_session.dart';
-import '../../attendance/data/session_repository.dart';
-import '../data/class_info.dart';
-import '../data/class_repository.dart';
-import '../data/student_info.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
+import 'package:classtrack/features/attendance/data/session_repository.dart';
+import 'package:classtrack/features/classes/data/class_info.dart';
+import 'package:classtrack/features/classes/data/class_repository.dart';
+import 'package:classtrack/features/classes/data/student_info.dart';
 
 enum ClassDetailsStatus { loading, ready, notFound, error }
 

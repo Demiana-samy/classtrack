@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/app_strings.dart';
-import '../../../../core/widgets/primary_button.dart';
-import '../../data/models/quiz_question_model.dart';
-import '../../domain/entities/quiz_question.dart';
-import '../widgets/quiz_builder_question_view.dart';
-import '../widgets/quiz_feedback.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/utils/app_strings.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/quiz_builder_question_view.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/quiz_feedback.dart';
 
 class _QuestionDraftState {
   _QuestionDraftState()

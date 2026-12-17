@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../classes/data/student_info.dart';
-import 'attendance_record.dart';
-import 'attendance_session.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/classes/data/student_info.dart';
+import 'package:classtrack/features/attendance/data/attendance_record.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
 
 /// Final attendance of one student in one session.
 class ResultRow extends Equatable {

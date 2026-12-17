@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../classes/data/class_info.dart';
-import '../../classes/data/class_repository.dart';
-import '../data/attendance_record.dart';
-import '../data/attendance_repository.dart';
-import '../data/attendance_session.dart';
-import '../data/session_repository.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/classes/data/class_info.dart';
+import 'package:classtrack/features/classes/data/class_repository.dart';
+import 'package:classtrack/features/attendance/data/attendance_record.dart';
+import 'package:classtrack/features/attendance/data/attendance_repository.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
+import 'package:classtrack/features/attendance/data/session_repository.dart';
 
 /// One row of #16 Attendance History.
 class HistoryEntry extends Equatable {

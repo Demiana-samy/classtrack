@@ -2,14 +2,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'core/di/injection.dart';
-import 'core/error/error_messages.dart';
-import 'core/router/app_router.dart';
-import 'core/theme/app_theme.dart';
-import 'core/widgets/app_logo.dart';
-import 'core/widgets/error_view.dart';
-import 'features/auth/presentation/auth_cubit.dart';
-import 'firebase_options.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/core/router/app_router.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/app_logo.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

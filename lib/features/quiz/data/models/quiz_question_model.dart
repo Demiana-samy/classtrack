@@ -1,4 +1,4 @@
-import '../../domain/entities/quiz_question.dart';
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 
 class QuizQuestionDraft extends QuizQuestion {
   const QuizQuestionDraft({

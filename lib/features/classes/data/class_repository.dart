@@ -1,9 +1,9 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import '../../../core/constants/app_constants.dart';
-import 'class_info.dart';
-import 'student_info.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/classes/data/class_info.dart';
+import 'package:classtrack/features/classes/data/student_info.dart';
 
 /// Answer from the `joinClass` Cloud Function.
 class JoinResult {

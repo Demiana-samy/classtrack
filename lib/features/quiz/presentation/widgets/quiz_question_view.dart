@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/quiz_question.dart';
-import 'quiz_answer_option_tile.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
+import 'package:classtrack/features/quiz/presentation/widgets/quiz_answer_option_tile.dart';
 
 class QuizQuestionView extends StatelessWidget {
   const QuizQuestionView({

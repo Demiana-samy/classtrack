@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/countdown_ring.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/status_chip.dart';
-import '../../attendance/data/mock_attendance.dart';
-import '../../classes/data/mock_classes.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/countdown_ring.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/core/widgets/status_chip.dart';
+import 'package:classtrack/features/attendance/data/mock_attendance.dart';
+import 'package:classtrack/features/classes/data/mock_classes.dart';
 
 /// Review-only layout used until the real feature screen is built.
 /// Data is constructor-driven so later phases can swap this for the real widget.

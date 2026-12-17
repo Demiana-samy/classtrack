@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../auth/presentation/auth_cubit.dart';
-import '../data/session_results.dart';
-import 'session_results_cubit.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/core/widgets/primary_button.dart';
+import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/attendance/data/session_results.dart';
+import 'package:classtrack/features/attendance/presentation/session_results_cubit.dart';
 
 /// #10 Session Results — owner: Member 3
 ///

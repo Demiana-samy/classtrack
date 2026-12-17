@@ -2,15 +2,15 @@ import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/error/error_messages.dart';
-import '../../classes/data/class_repository.dart';
-import '../../quiz/data/mock_quiz.dart';
-import '../../quiz/data/models/quiz_question_model.dart';
-import '../data/attendance_repository.dart';
-import '../data/attendance_session.dart';
-import '../data/location_service.dart';
-import '../data/session_repository.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/features/classes/data/class_repository.dart';
+import 'package:classtrack/features/quiz/data/mock_quiz.dart';
+import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/features/attendance/data/attendance_repository.dart';
+import 'package:classtrack/features/attendance/data/attendance_session.dart';
+import 'package:classtrack/features/attendance/data/location_service.dart';
+import 'package:classtrack/features/attendance/data/session_repository.dart';
 
 enum ActiveSessionStatus { loading, ready, notFound, error }
 
