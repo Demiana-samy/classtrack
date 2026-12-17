@@ -4,25 +4,25 @@ import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/widgets/error_view.dart';
 import 'package:classtrack/features/attendance/data/mock_attendance.dart';
-import 'package:classtrack/features/attendance/presentation/active_session_screen.dart';
-import 'package:classtrack/features/attendance/presentation/attendance_history_screen.dart';
-import 'package:classtrack/features/attendance/presentation/live_dashboard_screen.dart';
-import 'package:classtrack/features/attendance/presentation/result_screen.dart';
-import 'package:classtrack/features/attendance/presentation/session_results_screen.dart';
-import 'package:classtrack/features/attendance/presentation/start_session_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/active_session_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/attendance_history_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/live_dashboard_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/result_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/session_results_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/start_session_screen.dart';
 import 'package:classtrack/features/auth/data/mock_users.dart';
-import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
-import 'package:classtrack/features/auth/presentation/login_screen.dart';
-import 'package:classtrack/features/auth/presentation/register_screen.dart';
-import 'package:classtrack/features/auth/presentation/splash_screen.dart';
-import 'package:classtrack/features/classes/presentation/class_details_screen.dart';
-import 'package:classtrack/features/classes/presentation/create_class_screen.dart';
-import 'package:classtrack/features/classes/presentation/join_class_screen.dart';
-import 'package:classtrack/features/classes/presentation/student_home_screen.dart';
-import 'package:classtrack/features/classes/presentation/teacher_home_screen.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:classtrack/features/auth/presentation/screens/login_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/register_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/splash_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/class_details_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/create_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/join_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/student_home_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/teacher_home_screen.dart';
 import 'package:classtrack/features/quiz/data/mock_quiz.dart';
-import 'package:classtrack/features/quiz/presentation/pages/quiz_build_screen.dart';
-import 'package:classtrack/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_screen.dart';
 
 class PreviewEntry {
   const PreviewEntry({
@@ -44,7 +44,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '1 Splash',
         group: 'Leader',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(),
+          create: (_) => AuthViewModel.preview(),
           child: const SplashScreen(),
         ),
       ),
@@ -53,7 +53,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '2 Login',
         group: 'Leader',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(),
+          create: (_) => AuthViewModel.preview(),
           child: const LoginScreen(),
         ),
       ),
@@ -62,7 +62,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '3 Register',
         group: 'Leader',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(),
+          create: (_) => AuthViewModel.preview(),
           child: const RegisterScreen(),
         ),
       ),
@@ -117,7 +117,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '4 Teacher Home',
         group: 'Member 1',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockTeacherSara),
+          create: (_) => AuthViewModel.preview(user: mockTeacherSara),
           child: const TeacherHomeScreen(),
         ),
       ),
@@ -126,7 +126,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '5 Create Class',
         group: 'Member 1',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockTeacherSara),
+          create: (_) => AuthViewModel.preview(user: mockTeacherSara),
           child: const CreateClassScreen(),
         ),
       ),
@@ -135,7 +135,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '6 Class Details',
         group: 'Member 1',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockTeacherSara),
+          create: (_) => AuthViewModel.preview(user: mockTeacherSara),
           child: const ClassDetailsScreen(classId: 'c-mp'),
         ),
       ),
@@ -144,7 +144,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '9 Live Dashboard',
         group: 'Member 1',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockTeacherSara),
+          create: (_) => AuthViewModel.preview(user: mockTeacherSara),
           child: const LiveDashboardScreen(sessionId: 'session-preview'),
         ),
       ),
@@ -153,7 +153,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '11 Student Home',
         group: 'Member 2',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockStudentMohamed),
+          create: (_) => AuthViewModel.preview(user: mockStudentMohamed),
           child: const StudentHomeScreen(),
         ),
       ),
@@ -178,7 +178,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '16 Attendance History',
         group: 'Member 2',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockStudentMohamed),
+          create: (_) => AuthViewModel.preview(user: mockStudentMohamed),
           child: const AttendanceHistoryScreen(),
         ),
       ),
@@ -193,7 +193,7 @@ List<PreviewEntry> previewCatalog() => [
         title: '10 Session Results',
         group: 'Member 3',
         builder: (_) => BlocProvider(
-          create: (_) => AuthCubit.preview(user: mockTeacherSara),
+          create: (_) => AuthViewModel.preview(user: mockTeacherSara),
           child: const SessionResultsScreen(sessionId: 'session-preview'),
         ),
       ),

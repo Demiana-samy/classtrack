@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/utils/app_strings.dart';
 import 'package:classtrack/core/widgets/app_logo.dart';
-import 'package:classtrack/features/auth/data/app_user.dart';
+import 'package:classtrack/features/auth/domain/entities/app_user.dart';
 
 class QuizEntryHeader extends StatelessWidget {
   const QuizEntryHeader({

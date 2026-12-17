@@ -1,11 +1,11 @@
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/router/app_routes.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
-import 'package:classtrack/features/attendance/data/attendance_session.dart';
-import 'package:classtrack/features/attendance/presentation/active_session_cubit.dart';
-import 'package:classtrack/features/attendance/presentation/active_session_screen.dart';
-import 'package:classtrack/features/attendance/presentation/start_session_cubit.dart';
-import 'package:classtrack/features/attendance/presentation/start_session_screen.dart';
+import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
+import 'package:classtrack/features/attendance/presentation/viewmodels/active_session_view_model.dart';
+import 'package:classtrack/features/attendance/presentation/screens/active_session_screen.dart';
+import 'package:classtrack/features/attendance/presentation/viewmodels/start_session_view_model.dart';
+import 'package:classtrack/features/attendance/presentation/screens/start_session_screen.dart';
 import 'package:classtrack/features/quiz/data/mock_quiz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,9 +46,9 @@ void main() {
     });
   });
 
-  group('StartSessionCubit (preview)', () {
+  group('StartSessionViewModel (preview)', () {
     test('quiz mode needs a valid 5-question quiz before it can start', () async {
-      final cubit = StartSessionCubit.preview();
+      final cubit = StartSessionViewModel.preview();
       await cubit.init(classId: 'c-mp');
       expect(cubit.state.canStart, isTrue);
 
@@ -62,7 +62,7 @@ void main() {
     });
 
     test('radius is clamped to the allowed range', () async {
-      final cubit = StartSessionCubit.preview();
+      final cubit = StartSessionViewModel.preview();
       cubit.setRadius(5);
       expect(cubit.state.radius, AppConstants.minRadiusMeters);
       cubit.setRadius(9000);
@@ -71,9 +71,9 @@ void main() {
     });
   });
 
-  group('ActiveSessionCubit (preview)', () {
+  group('ActiveSessionViewModel (preview)', () {
     test('punch in returns the server result', () async {
-      final cubit = ActiveSessionCubit.preview();
+      final cubit = ActiveSessionViewModel.preview();
       await cubit.init('session-preview');
       expect(cubit.state.isOpen, isTrue);
       await cubit.punchIn();
@@ -83,7 +83,7 @@ void main() {
     });
 
     test('quiz mode loads 5 questions without answers', () async {
-      final cubit = ActiveSessionCubit.preview(mode: Modes.quiz);
+      final cubit = ActiveSessionViewModel.preview(mode: Modes.quiz);
       await cubit.init('session-preview');
       await cubit.openQuiz();
       expect(cubit.state.quizQuestions, hasLength(AppConstants.quizQuestionCount));

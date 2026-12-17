@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
 
 /// Temporary home for both roles. Teacher/Student owners replace this with the real home screens.
 class HomeShell extends StatelessWidget {
@@ -9,14 +9,14 @@ class HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthCubit>().state.user;
+    final user = context.watch<AuthViewModel>().state.user;
     return Scaffold(
       appBar: AppBar(
         title: Text(isTeacher ? 'My classes' : 'Hi, ${user?.name ?? ''}'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthCubit>().logout(),
+            onPressed: () => context.read<AuthViewModel>().logout(),
           ),
         ],
       ),

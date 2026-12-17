@@ -1,10 +1,10 @@
 import 'package:classtrack/core/constants/app_constants.dart';
-import 'package:classtrack/features/attendance/data/attendance_record.dart';
-import 'package:classtrack/features/attendance/data/attendance_session.dart';
-import 'package:classtrack/features/attendance/data/session_results.dart';
-import 'package:classtrack/features/attendance/presentation/session_results_cubit.dart';
-import 'package:classtrack/features/classes/data/class_repository.dart';
-import 'package:classtrack/features/classes/data/student_info.dart';
+import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
+import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
+import 'package:classtrack/features/attendance/domain/logic/session_results.dart';
+import 'package:classtrack/features/attendance/presentation/viewmodels/session_results_view_model.dart';
+import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
+import 'package:classtrack/features/classes/domain/entities/student_info.dart';
 import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,7 +143,7 @@ void main() {
 
   group('CSV export', () {
     test('has a header and one line per student, matching the example table', () {
-      final csv = SessionResultsCubit.previewResults('ATT-1').toCsv(className: 'Mobile Programming');
+      final csv = SessionResultsViewModel.previewResults('ATT-1').toCsv(className: 'Mobile Programming');
       final lines = csv.trim().split('\n');
       expect(lines.first, 'Class,Session ID,Student,Student ID,Distance (m),Quiz,Score,Attendance');
       expect(lines, hasLength(5));

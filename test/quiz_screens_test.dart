@@ -2,17 +2,17 @@ import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/utils/app_strings.dart';
 import 'package:classtrack/features/quiz/data/mock_quiz.dart';
-import 'package:classtrack/features/quiz/presentation/pages/quiz_build_screen.dart';
-import 'package:classtrack/features/quiz/presentation/pages/quiz_screen.dart';
-import 'package:classtrack/features/quiz/presentation/pages/role_based_quiz_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/role_based_quiz_screen.dart';
 import 'package:classtrack/features/auth/data/mock_users.dart';
-import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
-import 'package:classtrack/features/quiz/presentation/pages/quiz_entry_screen.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_entry_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _wrap(Widget child, {AuthCubit? auth}) {
+Widget _wrap(Widget child, {AuthViewModel? auth}) {
   return MaterialApp(
     theme: AppTheme.dark,
     home: auth != null ? BlocProvider.value(value: auth, child: child) : child,
@@ -232,7 +232,7 @@ void main() {
     testWidgets(
         'teacher user sees Teacher Quiz Builder and continues with Class ID',
         (tester) async {
-      final auth = AuthCubit.preview(user: mockTeacherSara);
+      final auth = AuthViewModel.preview(user: mockTeacherSara);
       await tester.pumpWidget(_wrap(const QuizEntryScreen(), auth: auth));
       await tester.pumpAndSettle();
 
@@ -257,7 +257,7 @@ void main() {
 
     testWidgets('student user sees Student Quiz and continues with Session ID',
         (tester) async {
-      final auth = AuthCubit.preview(user: mockStudentMohamed);
+      final auth = AuthViewModel.preview(user: mockStudentMohamed);
       await tester.pumpWidget(_wrap(const QuizEntryScreen(), auth: auth));
       await tester.pumpAndSettle();
 
@@ -281,7 +281,7 @@ void main() {
 
     testWidgets('unauthenticated user sees role toggle and can choose role',
         (tester) async {
-      final auth = AuthCubit.preview();
+      final auth = AuthViewModel.preview();
       await tester.pumpWidget(_wrap(const QuizEntryScreen(), auth: auth));
       await tester.pumpAndSettle();
 

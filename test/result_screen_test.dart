@@ -1,5 +1,5 @@
 import 'package:classtrack/core/theme/app_theme.dart';
-import 'package:classtrack/features/attendance/presentation/result_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/result_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
