@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:classtrack/core/animations/fade_slide_in.dart';
+import 'package:classtrack/features/classes/presentation/widgets/join_code_card.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/di/injection.dart';
 import 'package:classtrack/core/router/app_routes.dart';
@@ -148,6 +150,11 @@ class _CodeRow extends StatelessWidget {
               );
             },
           ),
+          IconButton(
+            tooltip: 'Show join QR code',
+            icon: const Icon(Icons.qr_code_2, color: AppColors.success),
+            onPressed: () => showJoinQr(context, code),
+          ),
         ],
       ),
     );
@@ -172,27 +179,30 @@ class _StudentsTab extends StatelessWidget {
       itemCount: students.length,
       itemBuilder: (context, i) {
         final s = students[i];
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: AppColors.primaryDark,
-                child: Text(
-                  s.name.isEmpty ? '?' : s.name[0].toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+        return FadeSlideIn(
+          index: i,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.primaryDark,
+                  child: Text(
+                    s.name.isEmpty ? '?' : s.name[0].toUpperCase(),
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(s.name)),
-              Text(s.studentNumber, style: const TextStyle(color: AppColors.muted)),
-            ],
+                const SizedBox(width: 12),
+                Expanded(child: Text(s.name)),
+                Text(s.studentNumber, style: const TextStyle(color: AppColors.muted)),
+              ],
+            ),
           ),
         );
       },

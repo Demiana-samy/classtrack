@@ -24,7 +24,8 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 FadeSlideIn(
                   index: 1,
-                  child: _InfoTile(icon: Icons.person_outline, label: 'Full name', value: user.name),
+                  child:
+                      _InfoTile(icon: Icons.person_outline, label: 'Full name', value: user.name),
                 ),
                 FadeSlideIn(
                   index: 2,
