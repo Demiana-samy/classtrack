@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:classtrack/core/router/app_routes.dart';
 
 export 'app_routes.dart';

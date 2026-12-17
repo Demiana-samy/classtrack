@@ -1,5 +1,5 @@
 import 'package:classtrack/core/constants/app_constants.dart';
-import 'package:classtrack/features/auth/data/app_user.dart';
+import 'package:classtrack/features/auth/domain/entities/app_user.dart';
 
 const mockTeacherSara = AppUser(
   id: 'preview-teacher-sara',

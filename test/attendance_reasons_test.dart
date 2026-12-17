@@ -1,4 +1,4 @@
-import 'package:classtrack/features/attendance/data/attendance_reasons.dart';
+import 'package:classtrack/features/attendance/domain/entities/attendance_reasons.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,17 +1,17 @@
 import 'package:classtrack/core/router/app_routes.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
-import 'package:classtrack/features/attendance/presentation/live_dashboard_cubit.dart';
-import 'package:classtrack/features/attendance/presentation/live_dashboard_screen.dart';
-import 'package:classtrack/features/attendance/presentation/session_results_screen.dart';
+import 'package:classtrack/features/attendance/presentation/viewmodels/live_dashboard_view_model.dart';
+import 'package:classtrack/features/attendance/presentation/screens/live_dashboard_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/session_results_screen.dart';
 import 'package:classtrack/features/auth/data/mock_users.dart';
-import 'package:classtrack/features/auth/presentation/auth_cubit.dart';
-import 'package:classtrack/features/classes/presentation/class_details_screen.dart';
-import 'package:classtrack/features/classes/presentation/create_class_cubit.dart';
-import 'package:classtrack/features/classes/presentation/create_class_screen.dart';
-import 'package:classtrack/features/classes/presentation/teacher_classes_cubit.dart';
-import 'package:classtrack/features/classes/presentation/teacher_home_screen.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:classtrack/features/classes/presentation/screens/class_details_screen.dart';
+import 'package:classtrack/features/classes/presentation/viewmodels/create_class_view_model.dart';
+import 'package:classtrack/features/classes/presentation/screens/create_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/viewmodels/teacher_classes_view_model.dart';
+import 'package:classtrack/features/classes/presentation/screens/teacher_home_screen.dart';
 import 'package:classtrack/features/quiz/data/mock_quiz.dart';
-import 'package:classtrack/features/quiz/presentation/pages/quiz_build_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 // No Firebase: screens use their preview cubits because get_it is empty.
 
 Widget _app(Widget home) => BlocProvider(
-      create: (_) => AuthCubit.preview(user: mockTeacherSara),
+      create: (_) => AuthViewModel.preview(user: mockTeacherSara),
       child: MaterialApp(
         theme: AppTheme.dark,
         home: home,
@@ -30,8 +30,8 @@ Widget _app(Widget home) => BlocProvider(
 
 void main() {
   group('Teacher cubits (preview)', () {
-    test('TeacherClassesCubit lists my classes with student counts', () async {
-      final cubit = TeacherClassesCubit.preview();
+    test('TeacherClassesViewModel lists my classes with student counts', () async {
+      final cubit = TeacherClassesViewModel.preview();
       await cubit.init('t');
       expect(cubit.state.status, TeacherClassesStatus.ready);
       expect(cubit.state.classes.map((c) => c.name), contains('Mobile Programming'));
@@ -39,8 +39,8 @@ void main() {
       await cubit.close();
     });
 
-    test('CreateClassCubit needs name and semester', () async {
-      final cubit = CreateClassCubit.preview();
+    test('CreateClassViewModel needs name and semester', () async {
+      final cubit = CreateClassViewModel.preview();
       await cubit.create(name: ' ', semester: 'Fall', teacherId: 't');
       expect(cubit.state.error, isNotNull);
       await cubit.create(name: 'Networks', semester: 'Fall 2026', teacherId: 't');
@@ -48,8 +48,8 @@ void main() {
       await cubit.close();
     });
 
-    test('LiveDashboardCubit counts present and can end the session', () async {
-      final cubit = LiveDashboardCubit.preview();
+    test('LiveDashboardViewModel counts present and can end the session', () async {
+      final cubit = LiveDashboardViewModel.preview();
       await cubit.init(sessionId: 'x', teacherId: 't');
       expect(cubit.state.presentCount, 2);
       expect(cubit.state.enrolledCount, 4);
