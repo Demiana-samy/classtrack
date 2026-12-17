@@ -20,9 +20,7 @@ class LiveDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final teacherId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => (sl.isRegistered<LiveDashboardViewModel>()
-          ? sl<LiveDashboardViewModel>()
-          : LiveDashboardViewModel.preview())
+      create: (_) => sl<LiveDashboardViewModel>()
         ..init(sessionId: sessionId, teacherId: teacherId),
       child: _LiveView(sessionId: sessionId),
     );

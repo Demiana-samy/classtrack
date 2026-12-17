@@ -20,9 +20,7 @@ class StudentHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final studentId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => (sl.isRegistered<StudentClassesViewModel>()
-          ? sl<StudentClassesViewModel>()
-          : StudentClassesViewModel.preview())
+      create: (_) => sl<StudentClassesViewModel>()
         ..init(studentId),
       child: const _StudentHomeView(),
     );

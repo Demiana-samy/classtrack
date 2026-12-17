@@ -22,9 +22,7 @@ class ClassDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => (sl.isRegistered<ClassDetailsViewModel>()
-          ? sl<ClassDetailsViewModel>()
-          : ClassDetailsViewModel.preview())
+      create: (_) => sl<ClassDetailsViewModel>()
         ..init(classId),
       child: _ClassDetailsView(classId: classId),
     );

@@ -24,9 +24,7 @@ class SessionResultsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final teacherId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => (sl.isRegistered<SessionResultsViewModel>()
-          ? sl<SessionResultsViewModel>()
-          : SessionResultsViewModel.preview())
+      create: (_) => sl<SessionResultsViewModel>()
         ..load(sessionId: sessionId, teacherId: teacherId),
       child: _ResultsView(sessionId: sessionId, teacherId: teacherId),
     );

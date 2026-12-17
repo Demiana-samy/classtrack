@@ -2,11 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/features/classes/domain/entities/class_info.dart';
-import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
+import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
-import 'package:classtrack/features/attendance/data/repositories/firebase_attendance_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
-import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
+import 'package:classtrack/core/error/failures.dart';
 
 /// One row of #16 Attendance History.
 class HistoryEntry extends Equatable {
@@ -51,45 +52,24 @@ class AttendanceHistoryState extends Equatable {
   List<Object?> get props => [status, entries, error];
 }
 
-/// Builds the history from my records plus finished sessions I have no record
-/// for (those count as **absent**, like "Ali — Not submitted — Absent").
+/// ViewModel of #16 Attendance History. Builds the history from my records
+/// plus finished sessions I have no record for (those count as **absent**,
+/// like "Ali — Not submitted — Absent").
 class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
-  AttendanceHistoryViewModel(
-    AttendanceRepository attendance,
-    SessionRepository sessions,
-    ClassRepository classes,
-  )   : _attendance = attendance,
-        _sessions = sessions,
-        _classes = classes,
-        super(const AttendanceHistoryState());
+  AttendanceHistoryViewModel(this._attendance, this._sessions, this._classes)
+      : super(const AttendanceHistoryState());
 
-  /// In-memory cubit for Design Preview and widget tests. Never calls Firebase.
-  AttendanceHistoryViewModel.preview()
-      : _attendance = null,
-        _sessions = null,
-        _classes = null,
-        super(const AttendanceHistoryState());
-
-  final AttendanceRepository? _attendance;
-  final SessionRepository? _sessions;
-  final ClassRepository? _classes;
+  final AttendanceRepository _attendance;
+  final SessionRepository _sessions;
+  final ClassRepository _classes;
 
   Future<void> load(String studentId) async {
     if (state.status != HistoryStatus.loading) {
       emit(AttendanceHistoryState(entries: state.entries));
     }
-
-    final attendance = _attendance;
-    final sessions = _sessions;
-    final classes = _classes;
-    if (attendance == null || sessions == null || classes == null) {
-      emit(AttendanceHistoryState(status: HistoryStatus.ready, entries: _previewEntries()));
-      return;
-    }
-
     try {
-      final records = await attendance.fetchStudentRecords(studentId);
-      final joined = await classes.fetchStudentJoinDates(studentId);
+      final records = await _attendance.fetchStudentRecords(studentId);
+      final joined = await _classes.fetchStudentJoinDates(studentId);
       final enrolled = joined.keys.toList();
       final classIds = {
         ...enrolled,
@@ -98,7 +78,7 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
 
       // A class I left is no longer readable (rules): its name falls back to "Class".
       final infos = await Future.wait(
-        classIds.map((id) => classes.fetchClassInfo(id).catchError((_) => null)),
+        classIds.map((id) => _classes.fetchClassInfo(id).catchError((_) => null)),
       );
       final names = {
         for (final info in infos.whereType<ClassInfo>()) info.id: info.name,
@@ -106,7 +86,9 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
       // Absent rows only for classes I am still enrolled in.
       final sessionLists = await Future.wait(
         enrolled.map(
-          (id) => sessions.fetchSessionHistory(id).catchError((_) => <AttendanceSession>[]),
+          (id) => _sessions
+              .fetchSessionHistory(id)
+              .catchError((_) => <AttendanceSession>[]),
         ),
       );
 
@@ -118,7 +100,7 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
         now: DateTime.now(),
       );
       if (!isClosed) emit(AttendanceHistoryState(status: HistoryStatus.ready, entries: entries));
-    } catch (_) {
+    } on AppFailure {
       if (!isClosed) {
         emit(const AttendanceHistoryState(
           status: HistoryStatus.error,
@@ -171,39 +153,4 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
     entries.sort((a, b) => b.date.compareTo(a.date));
     return entries;
   }
-
-  static List<HistoryEntry> _previewEntries() => [
-        HistoryEntry(
-          sessionId: 'p1',
-          className: 'Mobile Programming',
-          date: DateTime(2026, 9, 22, 9),
-          mode: Modes.quiz,
-          status: 'present',
-          distance: 18,
-          quizScore: 5,
-        ),
-        HistoryEntry(
-          sessionId: 'p2',
-          className: 'Databases',
-          date: DateTime(2026, 9, 21, 11),
-          mode: Modes.punchIn,
-          status: 'present',
-          distance: 12,
-        ),
-        HistoryEntry(
-          sessionId: 'p3',
-          className: 'Networks',
-          date: DateTime(2026, 9, 20, 10),
-          mode: Modes.punchIn,
-          status: 'rejected',
-          distance: 183,
-        ),
-        HistoryEntry(
-          sessionId: 'p4',
-          className: 'Mobile Programming',
-          date: DateTime(2026, 9, 15, 9),
-          mode: Modes.punchIn,
-          status: 'absent',
-        ),
-      ];
 }

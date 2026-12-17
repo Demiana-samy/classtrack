@@ -1,3 +1,4 @@
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter/material.dart';
 
 import 'package:classtrack/features/attendance/presentation/screens/active_session_screen.dart';
@@ -14,8 +15,6 @@ import 'package:classtrack/features/classes/presentation/screens/create_class_sc
 import 'package:classtrack/features/classes/presentation/screens/join_class_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/student_home_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/teacher_home_screen.dart';
-import 'package:classtrack/features/common/design_preview/design_preview_screen.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
 import 'package:classtrack/features/quiz/presentation/screens/quiz_screen.dart';
 
@@ -24,7 +23,6 @@ class AppRoutes {
   static const splash = 'splash';
   static const login = 'login';
   static const register = 'register';
-  static const designPreview = 'design-preview';
 
   static const teacherHome = 'teacher';
   static const createClass = 'teacher/create-class';
@@ -45,7 +43,6 @@ class AppRoutes {
     splash: (context) => const SplashScreen(),
     login: (context) => const LoginScreen(),
     register: (context) => const RegisterScreen(),
-    designPreview: (context) => const DesignPreviewScreen(),
     teacherHome: (context) => const TeacherHomeScreen(),
     createClass: (context) => const CreateClassScreen(),
     studentHome: (context) => const StudentHomeScreen(),
@@ -126,9 +123,9 @@ class AppRoutes {
   static String? _stringFrom(Map<String, dynamic>? arguments, String key) =>
       arguments?[key] as String?;
 
-  static List<QuizQuestionDraft>? _questionsArg(Object? value) {
-    if (value is List<QuizQuestionDraft>) return value;
-    if (value is List) return value.whereType<QuizQuestionDraft>().toList();
+  static List<QuizQuestion>? _questionsArg(Object? value) {
+    if (value is List<QuizQuestion>) return value;
+    if (value is List) return value.whereType<QuizQuestion>().toList();
     return null;
   }
 

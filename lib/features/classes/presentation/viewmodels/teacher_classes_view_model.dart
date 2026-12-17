@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/features/classes/domain/entities/class_info.dart';
-import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
-import 'package:classtrack/features/classes/data/mock_classes.dart';
+import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
+import 'package:classtrack/core/error/failures.dart';
 
 enum TeacherClassesStatus { loading, ready, error }
 
@@ -26,48 +26,27 @@ class TeacherClassesState extends Equatable {
   List<Object?> get props => [status, classes, studentCounts, error];
 }
 
-/// Teacher side of classes: my classes, live, with student counts (#4 Teacher Home).
+/// ViewModel of #4 Teacher Home: my classes, live, with student counts.
 class TeacherClassesViewModel extends Cubit<TeacherClassesState> {
-  TeacherClassesViewModel(ClassRepository classes)
-      : _classes = classes,
-        super(const TeacherClassesState());
+  TeacherClassesViewModel(this._classes) : super(const TeacherClassesState());
 
-  /// In-memory cubit for Design Preview and widget tests. Never calls Firebase.
-  TeacherClassesViewModel.preview()
-      : _classes = null,
-        super(const TeacherClassesState());
-
-  final ClassRepository? _classes;
+  final ClassRepository _classes;
   StreamSubscription<List<ClassInfo>>? _sub;
   String _teacherId = '';
 
   Future<void> init(String teacherId) async {
     _teacherId = teacherId;
-    final repo = _classes;
-    if (repo == null) {
-      emit(TeacherClassesState(
-        status: TeacherClassesStatus.ready,
-        classes: mockClasses
-            .where((c) => c.teacherName == 'Sara')
-            .map((c) => ClassInfo(id: c.id, name: c.name, semester: c.semester, joinCode: c.joinCode))
-            .toList(),
-        studentCounts: {for (final c in mockClasses) c.id: c.studentCount},
-      ));
-      return;
-    }
-    _listen(repo);
+    _listen();
   }
 
   void retry() {
-    final repo = _classes;
-    if (repo == null) return;
     _sub?.cancel();
     emit(const TeacherClassesState());
-    _listen(repo);
+    _listen();
   }
 
-  void _listen(ClassRepository repo) {
-    _sub = repo.watchTeacherClassInfos(_teacherId).listen(
+  void _listen() {
+    _sub = _classes.watchTeacherClasses(_teacherId).listen(
       (classes) async {
         if (isClosed) return;
         emit(TeacherClassesState(
@@ -75,7 +54,7 @@ class TeacherClassesViewModel extends Cubit<TeacherClassesState> {
           classes: classes,
           studentCounts: state.studentCounts,
         ));
-        await _loadCounts(repo, classes);
+        await _loadCounts(classes);
       },
       onError: (_) {
         if (!isClosed) {
@@ -88,25 +67,22 @@ class TeacherClassesViewModel extends Cubit<TeacherClassesState> {
     );
   }
 
-  Future<void> _loadCounts(ClassRepository repo, List<ClassInfo> classes) async {
+  Future<void> _loadCounts(List<ClassInfo> classes) async {
     try {
-      final counts = await Future.wait(classes.map((c) => repo.fetchStudentCount(c.id)));
+      final counts = await Future.wait(classes.map((c) => _classes.fetchStudentCount(c.id)));
       if (isClosed) return;
       emit(TeacherClassesState(
         status: state.status,
         classes: state.classes,
         studentCounts: {for (var i = 0; i < classes.length; i++) classes[i].id: counts[i]},
       ));
-    } catch (_) {
+    } on AppFailure {
       // Counts are extra info; the list still works without them.
     }
   }
 
   /// Teacher Home calls this when coming back from Create Class / Class Details.
-  Future<void> refreshCounts() async {
-    final repo = _classes;
-    if (repo != null) await _loadCounts(repo, state.classes);
-  }
+  Future<void> refreshCounts() => _loadCounts(state.classes);
 
   @override
   Future<void> close() async {

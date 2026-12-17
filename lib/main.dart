@@ -1,5 +1,4 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/di/injection.dart';
@@ -87,38 +86,8 @@ class BootstrapErrorApp extends StatelessWidget {
                 message: message,
               ),
             ),
-            if (kDebugMode)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: TextButton(
-                  onPressed: () {
-                    runApp(const DesignPreviewApp());
-                  },
-                  child: const Text('Open Design Preview'),
-                ),
-              ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Standalone preview shell used when Firebase init failed (debug only).
-class DesignPreviewApp extends StatelessWidget {
-  const DesignPreviewApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthViewModel.preview(),
-      child: MaterialApp(
-        title: 'ClassTrack Design Preview',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        initialRoute: AppRoutes.designPreview,
-        routes: AppRoutes.routes,
-        onGenerateRoute: AppRoutes.onGenerateRoute,
       ),
     );
   }

@@ -1,7 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:classtrack/core/error/error_messages.dart';
-import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
+import 'package:classtrack/core/error/failures.dart';
+import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
+import 'package:classtrack/features/classes/domain/logic/join_code.dart';
 
 class CreateClassState extends Equatable {
   const CreateClassState({
@@ -21,23 +22,19 @@ class CreateClassState extends Equatable {
   List<Object?> get props => [joinCode, isSaving, createdClassId, error];
 }
 
-/// #5 Create Class. Name + semester, join code generated on the phone
-/// (6 characters, no 0/O/1/I), saved by the teacher (firestore.rules check the role).
+/// ViewModel of #5 Create Class. The join code is generated on the phone
+/// (6 readable characters) and saved by the teacher (rules check the role).
 class CreateClassViewModel extends Cubit<CreateClassState> {
-  CreateClassViewModel(ClassRepository classes)
-      : _classes = classes,
-        super(CreateClassState(joinCode: ClassRepository.generateJoinCode()));
+  CreateClassViewModel(this._classes, {String Function() newCode = JoinCode.generate})
+      : _newCode = newCode,
+        super(CreateClassState(joinCode: newCode()));
 
-  /// In-memory cubit for Design Preview and widget tests. Never calls Firebase.
-  CreateClassViewModel.preview()
-      : _classes = null,
-        super(const CreateClassState(joinCode: 'MP4K9X'));
-
-  final ClassRepository? _classes;
+  final ClassRepository _classes;
+  final String Function() _newCode;
 
   void newCode() {
     if (state.isSaving || state.createdClassId != null) return;
-    emit(CreateClassState(joinCode: ClassRepository.generateJoinCode()));
+    emit(CreateClassState(joinCode: _newCode()));
   }
 
   Future<void> create({
@@ -51,25 +48,16 @@ class CreateClassViewModel extends Cubit<CreateClassState> {
       return;
     }
     emit(CreateClassState(joinCode: state.joinCode, isSaving: true));
-
-    final repo = _classes;
-    if (repo == null) {
-      emit(CreateClassState(joinCode: state.joinCode, createdClassId: 'c-preview'));
-      return;
-    }
     try {
-      final id = await repo.createClass(
+      final id = await _classes.createClass(
         name: name,
         semester: semester,
         teacherId: teacherId,
         joinCode: state.joinCode,
       );
       emit(CreateClassState(joinCode: state.joinCode, createdClassId: id));
-    } catch (_) {
-      emit(CreateClassState(
-        joinCode: state.joinCode,
-        error: 'Could not create the class. ${ErrorMessages.generic}',
-      ));
+    } on AppFailure catch (e) {
+      emit(CreateClassState(joinCode: state.joinCode, error: e.message));
     }
   }
 }

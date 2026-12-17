@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 
@@ -12,6 +11,8 @@ class AttendanceSession extends Equatable {
     required this.startTime,
     required this.expiryTime,
     required this.status,
+    this.latitude,
+    this.longitude,
   });
 
   final String id;
@@ -22,30 +23,32 @@ class AttendanceSession extends Equatable {
   final DateTime expiryTime;
   final String status; // 'active' | 'closed'
 
+  /// Teacher's position when the session started (centre of the allowed circle).
+  final double? latitude;
+  final double? longitude;
+
   bool get isQuiz => mode == Modes.quiz;
 
   /// Active means the server says active AND the expiry time has not passed.
   bool isOpenAt(DateTime now) => status == 'active' && now.isBefore(expiryTime);
+
+  AttendanceSession closed() => AttendanceSession(
+        id: id,
+        classId: classId,
+        mode: mode,
+        radius: radius,
+        startTime: startTime,
+        expiryTime: expiryTime,
+        status: 'closed',
+        latitude: latitude,
+        longitude: longitude,
+      );
 
   Duration remainingAt(DateTime now) {
     final left = expiryTime.difference(now);
     return left.isNegative ? Duration.zero : left;
   }
 
-  factory AttendanceSession.fromMap(String id, Map<String, dynamic> m) {
-    DateTime time(Object? v) =>
-        v is Timestamp ? v.toDate() : DateTime.fromMillisecondsSinceEpoch(0);
-    return AttendanceSession(
-      id: id,
-      classId: m['classID'] as String? ?? '',
-      mode: m['mode'] as String? ?? Modes.punchIn,
-      radius: (m['radius'] as num?)?.toInt() ?? AppConstants.defaultRadiusMeters,
-      startTime: time(m['startTime']),
-      expiryTime: time(m['expiryTime']),
-      status: m['status'] as String? ?? 'closed',
-    );
-  }
-
   @override
-  List<Object?> get props => [id, classId, mode, radius, startTime, expiryTime, status];
+  List<Object?> get props => [id, classId, mode, radius, startTime, expiryTime, status, latitude, longitude];
 }

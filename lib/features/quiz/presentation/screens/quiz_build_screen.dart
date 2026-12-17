@@ -3,7 +3,6 @@ import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/utils/app_strings.dart';
 import 'package:classtrack/core/widgets/primary_button.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:classtrack/features/quiz/presentation/widgets/quiz_builder_question_view.dart';
 import 'package:classtrack/features/quiz/presentation/widgets/quiz_feedback.dart';
@@ -28,7 +27,7 @@ class _QuestionDraftState {
     }
   }
 
-  QuizQuestionDraft toDraft() => QuizQuestionDraft(
+  QuizQuestion toDraft() => QuizQuestion(
         text: questionController.text.trim(),
         options: optionControllers.map((c) => c.text.trim()).toList(),
         correctIndex: correctIndex,
@@ -46,8 +45,8 @@ class QuizBuildScreen extends StatefulWidget {
   final String? classId;
 
   /// Rebuild from Start Session: the previous 5 questions are filled in.
-  final List<QuizQuestionDraft>? initialQuestions;
-  final void Function(List<QuizQuestionDraft> questions)? onQuizCreated;
+  final List<QuizQuestion>? initialQuestions;
+  final void Function(List<QuizQuestion> questions)? onQuizCreated;
 
   @override
   State<QuizBuildScreen> createState() => _QuizBuildScreenState();
