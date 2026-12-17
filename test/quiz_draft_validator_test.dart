@@ -1,15 +1,14 @@
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-QuizQuestionDraft _q({
+QuizQuestion _q({
   String text = 'Question',
   List<String> options = const ['A', 'B', 'C', 'D'],
   int correctIndex = 0,
 }) =>
-    QuizQuestionDraft(text: text, options: options, correctIndex: correctIndex);
+    QuizQuestion(text: text, options: options, correctIndex: correctIndex);
 
-List<QuizQuestionDraft> _five() => List.generate(5, (i) => _q(text: 'Q${i + 1}'));
+List<QuizQuestion> _five() => List.generate(5, (i) => _q(text: 'Q${i + 1}'));
 
 void main() {
   test('valid 5-question draft matches startSession payload keys', () {

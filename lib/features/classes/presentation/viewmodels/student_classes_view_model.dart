@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
-import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
 import 'package:classtrack/features/classes/domain/entities/class_info.dart';
-import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
-import 'package:classtrack/features/classes/data/mock_classes.dart';
+import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
+import 'package:classtrack/core/error/failures.dart';
 
 enum StudentClassesStatus { loading, ready, error }
 
@@ -61,25 +60,13 @@ class StudentClassesState extends Equatable {
   List<Object?> get props => [status, classes, sessions, now, error];
 }
 
-/// Student side of classes: my enrolled classes + their live sessions (#11 Student Home).
+/// ViewModel of #11 Student Home: my enrolled classes + their live sessions.
 class StudentClassesViewModel extends Cubit<StudentClassesState> {
-  StudentClassesViewModel(ClassRepository classes, SessionRepository sessions)
-      : _classes = classes,
-        _sessions = sessions,
-        previewWithSession = false,
-        super(StudentClassesState(now: DateTime.now()));
+  StudentClassesViewModel(this._classes, this._sessions)
+      : super(StudentClassesState(now: DateTime.now()));
 
-  /// In-memory cubit for Design Preview and widget tests. Never calls Firebase.
-  StudentClassesViewModel.preview({this.previewWithSession = true})
-      : _classes = null,
-        _sessions = null,
-        super(StudentClassesState(now: DateTime.now()));
-
-  final ClassRepository? _classes;
-  final SessionRepository? _sessions;
-  /// Preview only: show one live session card.
-  final bool previewWithSession;
-  bool get _isPreview => _classes == null;
+  final ClassRepository _classes;
+  final SessionRepository _sessions;
 
   StreamSubscription<List<String>>? _idsSub;
   StreamSubscription<List<AttendanceSession>>? _sessionsSub;
@@ -89,33 +76,10 @@ class StudentClassesViewModel extends Cubit<StudentClassesState> {
 
   Future<void> init(String studentId) async {
     _studentId = studentId;
+    // Ticks every second so a session disappears exactly when it expires.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!isClosed) emit(state.copyWith(now: DateTime.now()));
     });
-
-    if (_isPreview) {
-      final now = DateTime.now();
-      emit(state.copyWith(
-        status: StudentClassesStatus.ready,
-        classes: mockClasses
-            .map((c) => ClassInfo(id: c.id, name: c.name, semester: c.semester))
-            .toList(),
-        sessions: previewWithSession
-            ? [
-                AttendanceSession(
-                  id: 'session-preview',
-                  classId: 'c-mp',
-                  mode: Modes.punchIn,
-                  radius: 50,
-                  startTime: now.subtract(const Duration(seconds: 28)),
-                  expiryTime: now.add(const Duration(seconds: 92)),
-                  status: 'active',
-                ),
-              ]
-            : const [],
-      ));
-      return;
-    }
     _listen();
   }
 
@@ -128,7 +92,7 @@ class StudentClassesViewModel extends Cubit<StudentClassesState> {
   }
 
   void _listen() {
-    _idsSub = _classes!.watchStudentClassIds(_studentId).listen(
+    _idsSub = _classes.watchStudentClassIds(_studentId).listen(
       _onClassIds,
       onError: (_) => _fail('Could not load your classes. Check your connection.'),
     );
@@ -144,13 +108,13 @@ class StudentClassesViewModel extends Cubit<StudentClassesState> {
           ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
         error: () => null,
       ));
-    } catch (_) {
+    } on AppFailure {
       _fail('Could not load your classes. Check your connection.');
       return;
     }
 
     await _sessionsSub?.cancel();
-    _sessionsSub = _sessions!.watchActiveSessionModels(ids).listen(
+    _sessionsSub = _sessions.watchActiveSessions(ids).listen(
       (sessions) {
         if (!isClosed) emit(state.copyWith(sessions: sessions));
       },
@@ -161,7 +125,7 @@ class StudentClassesViewModel extends Cubit<StudentClassesState> {
   Future<ClassInfo?> _info(String classId) async {
     final cached = _infoCache[classId];
     if (cached != null) return cached;
-    final info = await _classes!.fetchClassInfo(classId);
+    final info = await _classes.fetchClassInfo(classId);
     if (info != null) _infoCache[classId] = info;
     return info;
   }

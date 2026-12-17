@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/utils/app_strings.dart';
 import 'package:classtrack/core/widgets/primary_button.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:classtrack/features/quiz/presentation/widgets/quiz_completed_view.dart';
 import 'package:classtrack/features/quiz/presentation/widgets/quiz_feedback.dart';
@@ -20,7 +19,7 @@ class QuizScreen extends StatefulWidget {
   });
 
   final String? sessionId;
-  final List<QuizQuestionDraft>? questions;
+  final List<QuizQuestion>? questions;
   final void Function(List<int> answers)? onSubmit;
 
   /// Session end from the server (`attendance_sessions.expiryTime`). When set,
@@ -39,7 +38,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Duration? _remaining;
   bool _timeUp = false;
 
-  List<QuizQuestionDraft> get _questions => widget.questions ?? const [];
+  List<QuizQuestion> get _questions => widget.questions ?? const [];
 
   @override
   void initState() {

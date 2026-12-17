@@ -1,5 +1,6 @@
 import 'package:classtrack/core/constants/app_constants.dart';
 
+/// One multiple-choice question with a single correct answer (FR5).
 class QuizQuestion {
   const QuizQuestion({
     required this.text,
@@ -7,9 +8,18 @@ class QuizQuestion {
     required this.correctIndex,
   });
 
+  /// `correctIndex` of a question a student downloaded: the answer stays on the server.
+  static const hiddenAnswer = -1;
+
   final String text;
   final List<String> options;
   final int correctIndex;
+
+  QuizQuestion copyWith({String? text, List<String>? options, int? correctIndex}) => QuizQuestion(
+        text: text ?? this.text,
+        options: options ?? this.options,
+        correctIndex: correctIndex ?? this.correctIndex,
+      );
 }
 
 class QuizDraftValidator {

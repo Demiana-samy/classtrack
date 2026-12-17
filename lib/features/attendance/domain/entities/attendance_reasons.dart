@@ -7,6 +7,7 @@ class AttendanceReasons {
   static const alreadyAttended = 'already_attended';
   static const quizIncomplete = 'quiz_incomplete';
   static const sessionNotFound = 'session_not_found';
+  static const mockLocation = 'mock_location';
 
   static String message(String? code) {
     switch (code) {
@@ -22,6 +23,8 @@ class AttendanceReasons {
         return 'You already punched in.';
       case quizIncomplete:
         return 'Answer all 5 questions before time runs out.';
+      case mockLocation:
+        return 'A fake (mock) location was detected. Turn off mock location apps.';
       case sessionNotFound:
         return 'This session could not be found.';
       default:

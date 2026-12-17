@@ -1,3 +1,4 @@
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
@@ -5,7 +6,6 @@ import 'package:classtrack/core/di/injection.dart';
 import 'package:classtrack/core/router/app_routes.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/widgets/primary_button.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
 import 'package:classtrack/features/attendance/presentation/viewmodels/start_session_view_model.dart';
 
@@ -21,14 +21,12 @@ class StartSessionScreen extends StatelessWidget {
   });
 
   final String classId;
-  final List<QuizQuestionDraft>? questions;
+  final List<QuizQuestion>? questions;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => (sl.isRegistered<StartSessionViewModel>()
-          ? sl<StartSessionViewModel>()
-          : StartSessionViewModel.preview())
+      create: (_) => sl<StartSessionViewModel>()
         ..init(classId: classId, questions: questions),
       child: _StartSessionView(classId: classId),
     );
@@ -52,7 +50,7 @@ class _StartSessionView extends StatelessWidget {
       ),
     );
     if (result is List) {
-      final drafts = result.whereType<QuizQuestionDraft>().toList();
+      final drafts = result.whereType<QuizQuestion>().toList();
       if (drafts.isNotEmpty) cubit.setQuestions(drafts);
     }
   }
@@ -285,7 +283,7 @@ class _QuizCard extends StatelessWidget {
     required this.onBuild,
   });
 
-  final List<QuizQuestionDraft>? questions;
+  final List<QuizQuestion>? questions;
   final bool ready;
   final VoidCallback onBuild;
 

@@ -16,9 +16,7 @@ class AttendanceHistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final studentId = context.read<AuthViewModel>().state.user?.id ?? '';
     return BlocProvider(
-      create: (_) => (sl.isRegistered<AttendanceHistoryViewModel>()
-          ? sl<AttendanceHistoryViewModel>()
-          : AttendanceHistoryViewModel.preview())
+      create: (_) => sl<AttendanceHistoryViewModel>()
         ..load(studentId),
       child: _HistoryView(studentId: studentId),
     );

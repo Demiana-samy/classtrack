@@ -1,16 +1,18 @@
 import 'dart:async';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
-import 'package:classtrack/core/error/error_messages.dart';
-import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
-import 'package:classtrack/features/quiz/data/mock_quiz.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
-import 'package:classtrack/features/attendance/data/repositories/firebase_attendance_repository.dart';
+import 'package:classtrack/core/error/failures.dart';
+import 'package:classtrack/features/attendance/domain/entities/attendance_result.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
-import 'package:classtrack/features/attendance/data/repositories/geolocator_location_repository.dart';
-import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
+import 'package:classtrack/features/attendance/domain/entities/geo_position.dart';
+import 'package:classtrack/features/attendance/domain/entities/location_failure.dart';
+import 'package:classtrack/features/attendance/domain/logic/geo.dart';
+import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/location_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
+import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 
 enum ActiveSessionStatus { loading, ready, notFound, error }
 
@@ -20,6 +22,8 @@ class ActiveSessionState extends Equatable {
     this.session,
     this.className,
     required this.now,
+    this.position,
+    this.isLocating = false,
     this.isSubmitting = false,
     this.isLoadingQuiz = false,
     this.message,
@@ -36,6 +40,10 @@ class ActiveSessionState extends Equatable {
   /// Ticks every second so the countdown redraws. Remaining time is always
   /// `session.expiryTime - now`; expiryTime comes from the server.
   final DateTime now;
+
+  /// Last GPS fix, used to SHOW the distance to the teacher (FR4).
+  final GeoPosition? position;
+  final bool isLocating;
   final bool isSubmitting;
   final bool isLoadingQuiz;
 
@@ -48,26 +56,46 @@ class ActiveSessionState extends Equatable {
   /// Answer from submitAttendance. The screen navigates to Result (#15) on it.
   final AttendanceResult? result;
 
-  final List<QuizQuestionDraft>? quizQuestions;
+  final List<QuizQuestion>? quizQuestions;
 
   /// Increases each time the student taps START QUIZ and questions are ready.
   final int quizRequest;
 
   bool get isOpen => session != null && session!.isOpenAt(now);
   Duration get remaining => session?.remainingAt(now) ?? Duration.zero;
-  bool get canAct => isOpen && !isSubmitting && !isLoadingQuiz;
+
+  /// Once the server accepted the attempt, the button stays disabled:
+  /// one record per student per session (FR6).
+  bool get alreadyPresent => result?.accepted == true;
+  bool get canAct => isOpen && !isSubmitting && !isLoadingQuiz && !alreadyPresent;
+
+  /// Distance from the student to the teacher, or null when unknown.
+  double? get distance {
+    final s = session;
+    final p = position;
+    if (s == null || p == null || s.latitude == null || s.longitude == null) return null;
+    return Geo.distanceMeters(p.latitude, p.longitude, s.latitude!, s.longitude!);
+  }
+
+  /// Hint only. The server repeats the check and has the final word.
+  bool? get looksInside {
+    final d = distance;
+    return d == null ? null : Geo.isWithinRadius(d, session!.radius);
+  }
 
   ActiveSessionState copyWith({
     ActiveSessionStatus? status,
     AttendanceSession? session,
     String? className,
     DateTime? now,
+    GeoPosition? position,
+    bool? isLocating,
     bool? isSubmitting,
     bool? isLoadingQuiz,
     String? Function()? message,
     LocationProblem? Function()? settingsProblem,
     AttendanceResult? result,
-    List<QuizQuestionDraft>? quizQuestions,
+    List<QuizQuestion>? quizQuestions,
     int? quizRequest,
   }) {
     return ActiveSessionState(
@@ -75,6 +103,8 @@ class ActiveSessionState extends Equatable {
       session: session ?? this.session,
       className: className ?? this.className,
       now: now ?? this.now,
+      position: position ?? this.position,
+      isLocating: isLocating ?? this.isLocating,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       isLoadingQuiz: isLoadingQuiz ?? this.isLoadingQuiz,
       message: message != null ? message() : this.message,
@@ -91,6 +121,8 @@ class ActiveSessionState extends Equatable {
         session,
         className,
         now,
+        position,
+        isLocating,
         isSubmitting,
         isLoadingQuiz,
         message,
@@ -101,36 +133,17 @@ class ActiveSessionState extends Equatable {
       ];
 }
 
-/// #13 Active Session (student). Shows the live countdown and sends the
-/// punch-in or quiz answers to `submitAttendance`. The server decides.
+/// ViewModel of #13 Active Session (student, FR4 + FR5).
+/// Shows the live countdown and the distance to the teacher, then sends the
+/// punch-in or the quiz answers to `submitAttendance`. The server decides.
 class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
-  ActiveSessionViewModel(
-    SessionRepository sessions,
-    AttendanceRepository attendance,
-    LocationService location,
-    ClassRepository classes,
-  )   : _sessions = sessions,
-        _attendance = attendance,
-        _location = location,
-        _classes = classes,
-        _previewMode = null,
-        super(ActiveSessionState(now: DateTime.now()));
+  ActiveSessionViewModel(this._sessions, this._attendance, this._location, this._classes)
+      : super(ActiveSessionState(now: DateTime.now()));
 
-  /// In-memory cubit for Design Preview and widget tests. Never calls Firebase or GPS.
-  ActiveSessionViewModel.preview({String mode = Modes.punchIn})
-      : _sessions = null,
-        _attendance = null,
-        _location = null,
-        _classes = null,
-        _previewMode = mode,
-        super(ActiveSessionState(now: DateTime.now()));
-
-  final SessionRepository? _sessions;
-  final AttendanceRepository? _attendance;
-  final LocationService? _location;
-  final ClassRepository? _classes;
-  final String? _previewMode;
-  bool get _isPreview => _sessions == null;
+  final SessionRepository _sessions;
+  final AttendanceRepository _attendance;
+  final LocationRepository _location;
+  final ClassRepository _classes;
 
   StreamSubscription<AttendanceSession?>? _sub;
   Timer? _ticker;
@@ -142,30 +155,12 @@ class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
       if (!isClosed) emit(state.copyWith(now: DateTime.now()));
     });
 
-    if (_isPreview) {
-      final now = DateTime.now();
-      emit(state.copyWith(
-        status: ActiveSessionStatus.ready,
-        className: 'Mobile Programming',
-        session: AttendanceSession(
-          id: sessionId,
-          classId: 'c-mp',
-          mode: _previewMode!,
-          radius: 50,
-          startTime: now.subtract(const Duration(seconds: 28)),
-          expiryTime: now.add(const Duration(seconds: 92)),
-          status: 'active',
-        ),
-      ));
-      return;
-    }
-
     if (sessionId.isEmpty) {
       emit(state.copyWith(status: ActiveSessionStatus.notFound));
       return;
     }
 
-    _sub = _sessions!.watchSessionModel(sessionId).listen(
+    _sub = _sessions.watchSession(sessionId).listen(
       (session) async {
         if (isClosed) return;
         if (session == null) {
@@ -174,7 +169,10 @@ class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
         }
         final first = state.session == null;
         emit(state.copyWith(status: ActiveSessionStatus.ready, session: session));
-        if (first) await _loadClassName(session.classId);
+        if (first) {
+          await _loadClassName(session.classId);
+          await checkLocation();
+        }
       },
       onError: (_) {
         if (!isClosed) {
@@ -189,17 +187,35 @@ class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
 
   Future<void> _loadClassName(String classId) async {
     try {
-      final name = await _classes!.fetchClassName(classId);
-      if (!isClosed && name != null) emit(state.copyWith(className: name));
-    } catch (_) {
+      final info = await _classes.fetchClassInfo(classId);
+      if (!isClosed && info != null) emit(state.copyWith(className: info.name));
+    } on AppFailure {
       // The header falls back to a generic title; not worth an error state.
+    }
+  }
+
+  /// Reads GPS to show "You are 23 m from the teacher". Asks for permission
+  /// the first time (location "while in use" only).
+  Future<void> checkLocation() async {
+    if (state.isLocating || isClosed) return;
+    emit(state.copyWith(isLocating: true, message: () => null, settingsProblem: () => null));
+    try {
+      final p = await _location.currentPosition();
+      if (!isClosed) emit(state.copyWith(isLocating: false, position: p));
+    } on LocationFailure catch (e) {
+      if (!isClosed) {
+        emit(state.copyWith(
+          isLocating: false,
+          message: () => e.message,
+          settingsProblem: () => e.needsSettings ? e.problem : null,
+        ));
+      }
     }
   }
 
   Future<void> openLocationSettings() async {
     final problem = state.settingsProblem;
-    if (problem == null || _isPreview) return;
-    await _location!.openSettings(problem);
+    if (problem != null) await _location.openSettings(problem);
   }
 
   /// Mode 1: single tap.
@@ -214,11 +230,7 @@ class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
     }
     emit(state.copyWith(isLoadingQuiz: true, message: () => null));
     try {
-      final questions = _isPreview
-          ? mockQuizQuestions
-              .map((q) => QuizQuestionDraft(text: q.text, options: q.options, correctIndex: -1))
-              .toList()
-          : await _sessions!.fetchQuizQuestions(_sessionId);
+      final questions = await _sessions.fetchQuizQuestions(_sessionId);
       if (questions.length != AppConstants.quizQuestionCount) {
         emit(state.copyWith(
           isLoadingQuiz: false,
@@ -231,11 +243,8 @@ class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
         quizQuestions: questions,
         quizRequest: state.quizRequest + 1,
       ));
-    } catch (_) {
-      emit(state.copyWith(
-        isLoadingQuiz: false,
-        message: () => 'Could not load the quiz. Check your connection.',
-      ));
+    } on AppFailure catch (e) {
+      emit(state.copyWith(isLoadingQuiz: false, message: () => e.message));
     }
   }
 
@@ -243,53 +252,29 @@ class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
   Future<void> submitQuiz(List<int> answers) => _submit(answers: answers);
 
   Future<void> _submit({List<int>? answers}) async {
-    if (state.isSubmitting) return;
+    if (state.isSubmitting || state.alreadyPresent) return;
     if (!state.isOpen) {
       emit(state.copyWith(message: () => 'This session has ended.'));
       return;
     }
-    emit(state.copyWith(
-      isSubmitting: true,
-      message: () => null,
-      settingsProblem: () => null,
-    ));
-
-    if (_isPreview) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        result: const AttendanceResult(
-          accepted: false,
-          status: 'rejected',
-          reason: 'out_of_range',
-          distance: 183,
-          radius: 50,
-        ),
-      ));
-      return;
-    }
-
+    emit(state.copyWith(isSubmitting: true, message: () => null, settingsProblem: () => null));
     try {
-      final p = await _location!.currentPosition();
-      final result = await _attendance!.submit(
+      // Fresh fix for every attempt (the session rules require it).
+      final p = await _location.currentPosition();
+      final result = await _attendance.submit(
         sessionId: _sessionId,
-        latitude: p.latitude,
-        longitude: p.longitude,
+        position: p,
         answers: answers,
       );
-      emit(state.copyWith(isSubmitting: false, result: result));
-    } on LocationException catch (e) {
+      emit(state.copyWith(isSubmitting: false, position: p, result: result));
+    } on LocationFailure catch (e) {
       emit(state.copyWith(
         isSubmitting: false,
         message: () => e.message,
         settingsProblem: () => e.needsSettings ? e.problem : null,
       ));
-    } on FirebaseFunctionsException catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        message: () => ErrorMessages.fromFunctions(e),
-      ));
-    } catch (_) {
-      emit(state.copyWith(isSubmitting: false, message: () => ErrorMessages.generic));
+    } on AppFailure catch (e) {
+      emit(state.copyWith(isSubmitting: false, message: () => e.message));
     }
   }
 

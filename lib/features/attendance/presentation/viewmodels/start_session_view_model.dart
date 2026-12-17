@@ -1,12 +1,11 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
-import 'package:classtrack/core/error/error_messages.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
+import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
-import 'package:classtrack/features/attendance/data/repositories/geolocator_location_repository.dart';
-import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/location_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
+import 'package:classtrack/features/attendance/domain/entities/location_failure.dart';
 
 enum LocationStatus { loading, ready, error }
 
@@ -28,7 +27,7 @@ class StartSessionState extends Equatable {
 
   final String mode;
   final int radius;
-  final List<QuizQuestionDraft>? questions;
+  final List<QuizQuestion>? questions;
   final LocationStatus locationStatus;
   final double? latitude;
   final double? longitude;
@@ -54,7 +53,7 @@ class StartSessionState extends Equatable {
   StartSessionState copyWith({
     String? mode,
     int? radius,
-    List<QuizQuestionDraft>? questions,
+    List<QuizQuestion>? questions,
     LocationStatus? locationStatus,
     double? latitude,
     double? longitude,
@@ -98,29 +97,20 @@ class StartSessionState extends Equatable {
       ];
 }
 
-/// #7 Start Session. Teacher picks mode + radius, the app reads GPS,
-/// then the `startSession` Cloud Function creates the 2-minute session.
+/// ViewModel of #7 Start Session (FR3). The teacher picks the mode and radius,
+/// the app reads GPS, then the `startSession` Cloud Function creates the
+/// 2-minute session with server times.
 class StartSessionViewModel extends Cubit<StartSessionState> {
-  StartSessionViewModel(SessionRepository sessions, LocationService location)
-      : _sessions = sessions,
-        _location = location,
-        super(const StartSessionState());
+  StartSessionViewModel(this._sessions, this._location) : super(const StartSessionState());
 
-  /// In-memory cubit for Design Preview and widget tests. Never calls Firebase or GPS.
-  StartSessionViewModel.preview()
-      : _sessions = null,
-        _location = null,
-        super(const StartSessionState());
-
-  final SessionRepository? _sessions;
-  final LocationService? _location;
-  bool get _isPreview => _sessions == null;
+  final SessionRepository _sessions;
+  final LocationRepository _location;
 
   late String _classId;
 
   Future<void> init({
     required String classId,
-    List<QuizQuestionDraft>? questions,
+    List<QuizQuestion>? questions,
   }) async {
     _classId = classId;
     if (questions != null && questions.isNotEmpty) {
@@ -129,19 +119,15 @@ class StartSessionViewModel extends Cubit<StartSessionState> {
     await refreshLocation();
   }
 
-  void setMode(String mode) =>
-      emit(state.copyWith(mode: mode, error: () => null));
+  void setMode(String mode) => emit(state.copyWith(mode: mode, error: () => null));
 
   void setRadius(int meters) => emit(
         state.copyWith(
-          radius: meters.clamp(
-            AppConstants.minRadiusMeters,
-            AppConstants.maxRadiusMeters,
-          ),
+          radius: meters.clamp(AppConstants.minRadiusMeters, AppConstants.maxRadiusMeters),
         ),
       );
 
-  void setQuestions(List<QuizQuestionDraft> questions) =>
+  void setQuestions(List<QuizQuestion> questions) =>
       emit(state.copyWith(questions: questions, error: () => null));
 
   Future<void> refreshLocation() async {
@@ -150,50 +136,33 @@ class StartSessionViewModel extends Cubit<StartSessionState> {
       locationError: () => null,
       settingsProblem: () => null,
     ));
-    if (_isPreview) {
-      emit(state.copyWith(
-        locationStatus: LocationStatus.ready,
-        latitude: 30.0444,
-        longitude: 31.2357,
-        accuracy: 8,
-      ));
-      return;
-    }
     try {
-      final p = await _location!.currentPosition();
+      final p = await _location.currentPosition();
       emit(state.copyWith(
         locationStatus: LocationStatus.ready,
         latitude: p.latitude,
         longitude: p.longitude,
         accuracy: p.accuracy,
       ));
-    } on LocationException catch (e) {
+    } on LocationFailure catch (e) {
       emit(state.copyWith(
         locationStatus: LocationStatus.error,
         locationError: () => e.message,
         settingsProblem: () => e.needsSettings ? e.problem : null,
       ));
-    } catch (_) {
-      emit(state.copyWith(
-        locationStatus: LocationStatus.error,
-        locationError: () => 'Could not read your location. Try again.',
-      ));
     }
   }
 
-  /// Opens system settings, then re-reads the location when the user comes back.
+  /// Opens system settings; the screen re-reads the location when the user comes back.
   Future<void> openLocationSettings() async {
     final problem = state.settingsProblem;
-    if (problem == null || _isPreview) return;
-    await _location!.openSettings(problem);
+    if (problem != null) await _location.openSettings(problem);
   }
 
   Future<void> start() async {
     if (state.isStarting) return;
     if (state.isQuiz && !state.hasValidQuiz) {
-      emit(state.copyWith(
-        error: () => 'Build the 5 quiz questions before starting.',
-      ));
+      emit(state.copyWith(error: () => 'Build the 5 quiz questions before starting.'));
       return;
     }
     if (state.locationStatus != LocationStatus.ready) {
@@ -201,23 +170,13 @@ class StartSessionViewModel extends Cubit<StartSessionState> {
       return;
     }
     emit(state.copyWith(isStarting: true, error: () => null));
-
-    if (_isPreview) {
-      emit(state.copyWith(
-        isStarting: false,
-        error: () => 'Preview mode: Firebase is not called.',
-      ));
-      return;
-    }
-
     try {
       // Read GPS again right before starting so the session centre is fresh.
-      final p = await _location!.currentPosition();
-      final id = await _sessions!.startSession(
+      final p = await _location.currentPosition();
+      final id = await _sessions.startSession(
         classId: _classId,
         mode: state.mode,
-        latitude: p.latitude,
-        longitude: p.longitude,
+        center: p,
         radius: state.radius,
         questions: state.isQuiz ? state.questions : null,
       );
@@ -228,7 +187,7 @@ class StartSessionViewModel extends Cubit<StartSessionState> {
         accuracy: p.accuracy,
         sessionId: id,
       ));
-    } on LocationException catch (e) {
+    } on LocationFailure catch (e) {
       emit(state.copyWith(
         isStarting: false,
         locationStatus: LocationStatus.error,
@@ -236,13 +195,8 @@ class StartSessionViewModel extends Cubit<StartSessionState> {
         settingsProblem: () => e.needsSettings ? e.problem : null,
         error: () => e.message,
       ));
-    } on FirebaseFunctionsException catch (e) {
-      emit(state.copyWith(
-        isStarting: false,
-        error: () => ErrorMessages.fromFunctions(e),
-      ));
-    } catch (_) {
-      emit(state.copyWith(isStarting: false, error: () => ErrorMessages.generic));
+    } on AppFailure catch (e) {
+      emit(state.copyWith(isStarting: false, error: () => e.message));
     }
   }
 }

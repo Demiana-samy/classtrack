@@ -1,3 +1,4 @@
+import 'package:classtrack/features/classes/domain/logic/join_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +15,7 @@ class JoinClassScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          sl.isRegistered<JoinClassViewModel>() ? sl<JoinClassViewModel>() : JoinClassViewModel.preview(),
+          sl<JoinClassViewModel>(),
       child: const _JoinClassView(),
     );
   }
@@ -39,7 +40,7 @@ class _JoinClassViewState extends State<_JoinClassView> {
   }
 
   void _onChanged(String raw) {
-    final code = JoinClassViewModel.normalize(raw);
+    final code = JoinCode.normalize(raw);
     if (code != raw) {
       _controller.value = TextEditingValue(
         text: code,

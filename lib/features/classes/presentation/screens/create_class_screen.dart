@@ -17,7 +17,7 @@ class CreateClassScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          sl.isRegistered<CreateClassViewModel>() ? sl<CreateClassViewModel>() : CreateClassViewModel.preview(),
+          sl<CreateClassViewModel>(),
       child: const _CreateClassView(),
     );
   }

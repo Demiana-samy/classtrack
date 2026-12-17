@@ -5,7 +5,6 @@ import 'package:classtrack/features/attendance/domain/logic/session_results.dart
 import 'package:classtrack/features/attendance/presentation/viewmodels/session_results_view_model.dart';
 import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
 import 'package:classtrack/features/classes/domain/entities/student_info.dart';
-import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -172,8 +171,8 @@ void main() {
   });
 
   group('Quiz Builder rules (5 questions, 4 options, one correct)', () {
-    QuizQuestionDraft q({String text = 'Q', List<String>? options, int correct = 0}) =>
-        QuizQuestionDraft(text: text, options: options ?? const ['A', 'B', 'C', 'D'], correctIndex: correct);
+    QuizQuestion q({String text = 'Q', List<String>? options, int correct = 0}) =>
+        QuizQuestion(text: text, options: options ?? const ['A', 'B', 'C', 'D'], correctIndex: correct);
 
     test('exactly 5 valid questions pass', () {
       expect(QuizDraftValidator.isValid(List.generate(5, (_) => q())), isTrue);

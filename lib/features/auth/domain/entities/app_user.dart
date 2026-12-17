@@ -18,21 +18,6 @@ class AppUser extends Equatable {
 
   bool get isTeacher => role == Roles.teacher;
 
-  factory AppUser.fromMap(String id, Map<String, dynamic> m) => AppUser(
-        id: id,
-        name: m['name'] as String? ?? '',
-        email: m['email'] as String? ?? '',
-        role: m['role'] as String? ?? Roles.student,
-        studentId: m['studentID'] as String?,
-      );
-
-  Map<String, dynamic> toMap() => {
-        'name': name,
-        'email': email,
-        'role': role,
-        if (studentId != null) 'studentID': studentId,
-      };
-
   @override
   List<Object?> get props => [id, name, email, role, studentId];
 }

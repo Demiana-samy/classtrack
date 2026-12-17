@@ -17,19 +17,14 @@ import 'package:classtrack/features/attendance/presentation/screens/result_scree
 /// Every enrolled student can open this, wherever they are (assignment section 4).
 /// Only the server decides if the punch-in / quiz is accepted.
 class ActiveSessionScreen extends StatelessWidget {
-  const ActiveSessionScreen({super.key, required this.sessionId, this.previewMode});
+  const ActiveSessionScreen({super.key, required this.sessionId});
 
   final String sessionId;
-
-  /// Design Preview only: `Modes.punchIn` or `Modes.quiz`. Ignored when Firebase is set up.
-  final String? previewMode;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => (sl.isRegistered<ActiveSessionViewModel>()
-          ? sl<ActiveSessionViewModel>()
-          : ActiveSessionViewModel.preview(mode: previewMode ?? Modes.punchIn))
+      create: (_) => sl<ActiveSessionViewModel>()
         ..init(sessionId),
       child: const _ActiveSessionView(),
     );

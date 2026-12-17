@@ -1,9 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/features/auth/domain/entities/app_user.dart';
-import 'package:classtrack/features/auth/data/repositories/firebase_auth_repository.dart';
+import 'package:classtrack/features/auth/domain/repositories/auth_repository.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated, failed }
 
@@ -24,43 +23,27 @@ class AuthState extends Equatable {
   List<Object?> get props => [status, user, isBusy, error];
 }
 
+/// ViewModel for Splash / Login / Register / Profile (FR1).
+/// Holds the signed-in [AppUser]; the router opens the home screen of its role.
 class AuthViewModel extends Cubit<AuthState> {
-  AuthViewModel(AuthRepository repo)
-      : _repo = repo,
-        super(const AuthState());
+  AuthViewModel(this._repo, {AuthState initial = const AuthState()}) : super(initial);
 
-  /// In-memory cubit for Design Preview. Never talks to Firebase.
-  AuthViewModel.preview({AppUser? user})
-      : _repo = null,
-        super(
-          AuthState(
-            status: user == null ? AuthStatus.unauthenticated : AuthStatus.authenticated,
-            user: user,
-          ),
-        );
-
-  final AuthRepository? _repo;
-  bool get _isPreview => _repo == null;
+  final AuthRepository _repo;
 
   Future<void> start() async {
-    if (_isPreview) {
-      emit(const AuthState(status: AuthStatus.unauthenticated));
-      return;
-    }
     try {
-      final user = await _repo!.fetchCurrentUser();
+      final user = await _repo.fetchCurrentUser();
       emit(
         user == null
             ? const AuthState(status: AuthStatus.unauthenticated)
             : AuthState(status: AuthStatus.authenticated, user: user),
       );
-    } catch (e) {
-      emit(AuthState(status: AuthStatus.failed, error: ErrorMessages.authStart(e)));
+    } on AppFailure catch (e) {
+      emit(AuthState(status: AuthStatus.failed, error: e.message));
     }
   }
 
-  Future<void> login(String email, String password) =>
-      _run(() => _repo!.signIn(email, password));
+  Future<void> login(String email, String password) => _run(() => _repo.signIn(email, password));
 
   Future<void> register({
     required String name,
@@ -70,7 +53,7 @@ class AuthViewModel extends Cubit<AuthState> {
     String? studentId,
   }) =>
       _run(
-        () => _repo!.register(
+        () => _repo.register(
           name: name,
           email: email,
           password: password,
@@ -80,30 +63,17 @@ class AuthViewModel extends Cubit<AuthState> {
       );
 
   Future<void> logout() async {
-    if (!_isPreview) {
-      await _repo!.signOut();
-    }
+    await _repo.signOut();
     emit(const AuthState(status: AuthStatus.unauthenticated));
   }
 
   Future<void> _run(Future<AppUser> Function() action) async {
-    if (_isPreview) {
-      emit(
-        const AuthState(
-          status: AuthStatus.unauthenticated,
-          error: 'Preview mode: Firebase is not called.',
-        ),
-      );
-      return;
-    }
     emit(AuthState(status: state.status, user: state.user, isBusy: true));
     try {
       final user = await action();
       emit(AuthState(status: AuthStatus.authenticated, user: user));
-    } on FirebaseAuthException catch (e) {
-      emit(AuthState(status: AuthStatus.unauthenticated, error: ErrorMessages.fromAuth(e)));
-    } catch (_) {
-      emit(const AuthState(status: AuthStatus.unauthenticated, error: ErrorMessages.generic));
+    } on AppFailure catch (e) {
+      emit(AuthState(status: AuthStatus.unauthenticated, error: e.message));
     }
   }
 }
