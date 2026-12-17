@@ -89,38 +89,42 @@ Future<void> showJoinQr(BuildContext context, String code) {
     context: context,
     backgroundColor: AppColors.card,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Students scan this to join', style: TextStyle(color: AppColors.muted)),
-            const SizedBox(height: 16),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.8, end: 1),
-              duration: const Duration(milliseconds: 450),
-              curve: Curves.easeOutBack,
-              builder: (context, v, child) => Transform.scale(scale: v, child: child),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: QrImageView(
-                  data: JoinCode.toQrPayload(code),
-                  size: 220,
-                  backgroundColor: Colors.white,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Students scan this to join', style: TextStyle(color: AppColors.muted)),
+              const SizedBox(height: 16),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.8, end: 1),
+                duration: const Duration(milliseconds: 450),
+                curve: Curves.easeOutBack,
+                builder: (context, v, child) => Transform.scale(scale: v, child: child),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: QrImageView(
+                    data: JoinCode.toQrPayload(code),
+                    size: 220,
+                    backgroundColor: Colors.white,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              code,
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: 6),
-            ),
-          ],
+              const SizedBox(height: 16),
+              Text(
+                code,
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: 6),
+              ),
+            ],
+          ),
         ),
       ),
     ),

@@ -23,8 +23,9 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle(); // shake animation finishes
     expect(find.text('Not accepted'), findsOneWidget);
-    expect(find.text('You are too far from the classroom.'), findsOneWidget);
+    expect(find.text('Outside allowed area. You are too far from the classroom.'), findsOneWidget);
     expect(find.text('You are 183 m away.'), findsOneWidget);
     expect(find.text('Allowed radius is 50 m.'), findsOneWidget);
     expect(find.text('Back to home'), findsOneWidget);
@@ -47,7 +48,9 @@ void main() {
     expect(find.text('Accepted'), findsOneWidget);
     expect(find.text('You are 12 m away.'), findsOneWidget);
     expect(find.text('Allowed radius is 50 m.'), findsOneWidget);
-    expect(find.text('4/5'), findsOneWidget);
+    // AnimatedCount counts up to the score, then "/5" follows.
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('/5'), findsOneWidget);
     expect(find.byIcon(Icons.check), findsOneWidget);
     expect(find.text('Back to home'), findsOneWidget);
   });

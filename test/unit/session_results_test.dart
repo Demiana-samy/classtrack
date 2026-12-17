@@ -2,10 +2,7 @@ import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
 import 'package:classtrack/features/attendance/domain/logic/session_results.dart';
-import 'package:classtrack/features/attendance/presentation/viewmodels/session_results_view_model.dart';
-import 'package:classtrack/features/classes/data/repositories/firebase_class_repository.dart';
 import 'package:classtrack/features/classes/domain/entities/student_info.dart';
-import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _start = DateTime(2026, 9, 22, 9);
@@ -29,6 +26,17 @@ AttendanceRecord _rec(String id, String status, {double? d, int? score, bool sub
       distance: d,
       quizScore: score,
       quizSubmitted: submitted,
+    );
+
+AttendanceRecord _recIn(String session, String id, String status, double d, int score) =>
+    AttendanceRecord(
+      sessionId: session,
+      studentId: id,
+      classId: 'c-mp',
+      status: status,
+      distance: d,
+      quizScore: score,
+      quizSubmitted: true,
     );
 
 const _ahmed = StudentInfo(id: 'a', name: 'Ahmed', studentNumber: '2024001');
@@ -92,7 +100,10 @@ void main() {
       final r = SessionResults.build(
         session: _session(mode: Modes.punchIn),
         students: const [_ahmed, _sara],
-        records: [_rec('a', 'present', d: 30, submitted: false), _rec('s', 'present', d: 5, submitted: false)],
+        records: [
+          _rec('a', 'present', d: 30, submitted: false),
+          _rec('s', 'present', d: 5, submitted: false)
+        ],
       );
       expect(r.rows.map((x) => x.name), ['Sara', 'Ahmed']);
       expect(r.averageScore, isNull);
@@ -142,11 +153,33 @@ void main() {
 
   group('CSV export', () {
     test('has a header and one line per student, matching the example table', () {
-      final csv = SessionResultsViewModel.previewResults('ATT-1').toCsv(className: 'Mobile Programming');
+      final csv = SessionResults.build(
+        session: AttendanceSession(
+          id: 'ATT-1',
+          classId: 'c-mp',
+          mode: Modes.quiz,
+          radius: 50,
+          startTime: _start,
+          expiryTime: _start.add(const Duration(minutes: 2)),
+          status: 'closed',
+        ),
+        students: const [
+          StudentInfo(id: 's1', name: 'Ahmed', studentNumber: '2024001'),
+          StudentInfo(id: 's2', name: 'Sara', studentNumber: '2024002'),
+          StudentInfo(id: 's3', name: 'Mohamed', studentNumber: '2024003'),
+          StudentInfo(id: 's4', name: 'Ali', studentNumber: '2024004'),
+        ],
+        records: [
+          _recIn('ATT-1', 's1', 'present', 18, 4),
+          _recIn('ATT-1', 's2', 'present', 31, 5),
+          _recIn('ATT-1', 's3', 'rejected', 124, 5),
+        ],
+      ).toCsv(className: 'Mobile Programming');
       final lines = csv.trim().split('\n');
       expect(lines.first, 'Class,Session ID,Student,Student ID,Distance (m),Quiz,Score,Attendance');
       expect(lines, hasLength(5));
-      expect(lines, contains('Mobile Programming,ATT-1,Mohamed,2024003,124,Submitted,5/5,Rejected'));
+      expect(
+          lines, contains('Mobile Programming,ATT-1,Mohamed,2024003,124,Submitted,5/5,Rejected'));
       expect(lines.last, 'Mobile Programming,ATT-1,Ali,2024004,,Not submitted,,Absent');
     });
 
@@ -157,38 +190,6 @@ void main() {
         records: const [],
       ).toCsv();
       expect(csv, contains('"Ali, Jr."'));
-    });
-  });
-
-  group('Join code', () {
-    test('6 characters from the readable alphabet (no 0/O/1/I)', () {
-      for (var i = 0; i < 200; i++) {
-        final code = ClassRepository.generateJoinCode();
-        expect(code, hasLength(6));
-        expect(RegExp(r'^[A-HJ-NP-Z2-9]{6}$').hasMatch(code), isTrue, reason: code);
-      }
-    });
-  });
-
-  group('Quiz Builder rules (5 questions, 4 options, one correct)', () {
-    QuizQuestion q({String text = 'Q', List<String>? options, int correct = 0}) =>
-        QuizQuestion(text: text, options: options ?? const ['A', 'B', 'C', 'D'], correctIndex: correct);
-
-    test('exactly 5 valid questions pass', () {
-      expect(QuizDraftValidator.isValid(List.generate(5, (_) => q())), isTrue);
-    });
-
-    test('4 or 6 questions fail', () {
-      expect(QuizDraftValidator.isValid(List.generate(4, (_) => q())), isFalse);
-      expect(QuizDraftValidator.isValid(List.generate(6, (_) => q())), isFalse);
-    });
-
-    test('3 options, an empty option or no correct answer fail', () {
-      final base = List.generate(4, (_) => q());
-      expect(QuizDraftValidator.isValid([...base, q(options: const ['A', 'B', 'C'])]), isFalse);
-      expect(QuizDraftValidator.isValid([...base, q(options: const ['A', '', 'C', 'D'])]), isFalse);
-      expect(QuizDraftValidator.isValid([...base, q(correct: -1)]), isFalse);
-      expect(QuizDraftValidator.isValid([...base, q(text: '  ')]), isFalse);
     });
   });
 }

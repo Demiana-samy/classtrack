@@ -105,7 +105,8 @@ class _QuizScreenState extends State<QuizScreen> {
       QuizFeedback.showError(context, AppStrings.quizTimeUp);
       return;
     }
-    if (_selectedAnswers[_currentIndex] == null) {
+    // All 5 answers are required before the quiz can be submitted (FR5).
+    if (_selectedAnswers.any((a) => a == null)) {
       QuizFeedback.showError(context, AppStrings.selectAnswerToContinue);
       return;
     }
