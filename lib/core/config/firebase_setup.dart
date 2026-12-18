@@ -19,7 +19,8 @@ const String emulatorProjectId = 'demo-classtrack';
 bool get needsServerAddress => useEmulator && !kIsWeb;
 
 const _emulatorOptions = FirebaseOptions(
-      apiKey: 'demo-api-key',
+      // Not a real key. Cloud Functions on Android only checks the shape: A + 38 characters.
+      apiKey: 'Ademo-classtrack-local-emulator-only-xx',
       appId: kIsWeb
           ? '1:000000000000:web:0000000000000000'
           : '1:000000000000:android:0000000000000000',
