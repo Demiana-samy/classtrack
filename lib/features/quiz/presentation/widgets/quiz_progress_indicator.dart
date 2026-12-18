@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/utils/app_strings.dart';
 
 class QuizProgressIndicator extends StatelessWidget {
   const QuizProgressIndicator({
@@ -47,8 +47,7 @@ class QuizProgressIndicator extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           AppStrings.questionOf(currentIndex + 1, totalCount),
-          style: AppTextStyles.withColor(
-              AppTextStyles.cairo15W500, AppColors.muted),
+          style: AppTextStyles.withColor(AppTextStyles.cairo15W500, AppColors.muted),
         ),
       ],
     );

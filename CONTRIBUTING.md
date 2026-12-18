@@ -44,24 +44,23 @@ Work **only inside your feature folder** (`lib/features/<name>/`).
 - `lib/core/widgets/`
 - `functions/index.js`, `firestore.rules`
 
-Need a shared widget, a new route, or a Cubit registered? Ask the leader. Routes for all 16 screens are already registered — replace the **body of your screen file**, not the router.
+Need a shared widget, a new route, or a ViewModel registered? Ask the leader. Routes for all 16 screens are already registered — replace the **body of your screen file**, not the router.
 
-## How to register a Cubit
-1. Create the Cubit in `features/<name>/presentation/`.
-2. Ask the leader to uncomment / add it in `lib/core/di/injection.dart`:
+## How to add a ViewModel
+1. Put the interface you need in `features/<name>/domain/repositories/` and its Firebase version in `features/<name>/data/repositories/`.
+2. Create `features/<name>/presentation/viewmodels/<screen>_view_model.dart`. It takes **interfaces** in its constructor and catches only `AppFailure`.
+3. Register it in `registerViewModels` (`lib/core/di/injection.dart`):
 
 ```dart
-sl.registerFactory(() => TeacherHomeCubit(sl<ClassRepository>()));
+..registerFactory(() => TeacherClassesViewModel(sl()))
 ```
 
-3. In your screen, `BlocProvider(create: (_) => sl<TeacherHomeCubit>()..load(), child: ...)`.
-4. Prefer `registerFactory` for Cubits (new instance per screen) and `registerLazySingleton` for repositories.
-
-Commented examples live at the bottom of `injection.dart`.
+4. In the screen: `BlocProvider(create: (_) => sl<TeacherClassesViewModel>()..init(id), child: ...)`.
+5. Test it with the fakes in `test/fakes/fake_repositories.dart`.
 
 ## Code rules
 1. Colors, fonts, buttons: only `AppColors` / `AppTheme` and `core/widgets`. No hardcoded colors or fonts in screens.
-2. Screens never import Firebase. Screen → Cubit → Repository.
+2. Screens never import Firebase. Screen → ViewModel → Repository interface (see `docs/ARCHITECTURE.md`).
 3. Never write `attendance_records` or `attendance_sessions` from the app. Call Cloud Functions.
 4. Session countdown: use `expiryTime` from Firestore, not the phone clock.
 5. No `print()`. Use UI error states.

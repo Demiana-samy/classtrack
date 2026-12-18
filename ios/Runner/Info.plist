@@ -49,6 +49,8 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>ClassTrack uses the camera only to scan your class QR code. The image never leaves your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ClassTrack needs your location to verify you are in the classroom.</string>
 	<key>UILaunchStoryboardName</key>

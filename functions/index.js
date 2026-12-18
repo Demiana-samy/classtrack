@@ -9,7 +9,7 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
-const { Timestamp } = admin.firestore;
+const { Timestamp } = require("firebase-admin/firestore");
 
 const SESSION_MS = 2 * 60 * 1000; // exactly 2 minutes
 const QUIZ_QUESTIONS = 5;
@@ -118,7 +118,7 @@ function writeSession(tx, ref, { uid, classId, mode, latitude, longitude, radius
 exports.submitAttendance = onCall(async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Login required");
   const uid = req.auth.uid;
-  const { sessionId, latitude, longitude, answers } = req.data || {};
+  const { sessionId, latitude, longitude, answers, isMocked } = req.data || {};
 
   if (typeof sessionId !== "string") throw new HttpsError("invalid-argument", "Missing sessionId");
 
@@ -179,6 +179,20 @@ exports.submitAttendance = onCall(async (req) => {
   return db.runTransaction(async (tx) => {
     const existing = await tx.get(recordRef);
     if (existing.exists && existing.data().status === "present") return reject("already_attended");
+
+    // Fake GPS: Android flags positions that come from a mock-location app.
+    // A modified app could hide the flag, so this is one layer, not the only one.
+    if (isMocked === true) {
+      tx.set(recordRef, {
+        ...base,
+        status: "rejected",
+        locationVerified: false,
+        mockLocation: true,
+        quizSubmitted: s.mode === "quiz" && answersValid,
+        ...(quizScore !== null ? { quizScore } : {}),
+      });
+      return reject("mock_location");
+    }
 
     if (distance > s.radius) {
       // Keep a rejected record for the teacher's report. A later in-range attempt may overwrite it.

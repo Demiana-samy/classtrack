@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_text_styles.dart';
+import 'package:classtrack/core/utils/app_colors.dart';
+import 'package:classtrack/core/utils/app_text_styles.dart';
 
-export '../utils/app_colors.dart';
-export '../utils/app_text_styles.dart';
+export 'package:classtrack/core/utils/app_colors.dart';
+export 'package:classtrack/core/utils/app_text_styles.dart';
 
 class AppTheme {
   static const fontFamily = AppTextStyles.fontFamily;
@@ -31,6 +31,13 @@ class AppTheme {
           borderSide: BorderSide(color: c),
         );
     return ThemeData(
+      // Every screen change fades + zooms (same on Android and iOS).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+        },
+      ),
       useMaterial3: true,
       brightness: Brightness.dark,
       fontFamily: AppTextStyles.fontFamily,
@@ -42,6 +49,10 @@ class AppTheme {
       ),
       textTheme: textTheme,
       primaryTextTheme: textTheme,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.card,
+        contentTextStyle: AppTextStyles.withColor(AppTextStyles.cairo14W400, Colors.white),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.bg,
         elevation: 0,

@@ -1,30 +1,30 @@
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 import 'package:flutter/material.dart';
 
-import '../../features/attendance/presentation/active_session_screen.dart';
-import '../../features/attendance/presentation/attendance_history_screen.dart';
-import '../../features/attendance/presentation/live_dashboard_screen.dart';
-import '../../features/attendance/presentation/result_screen.dart';
-import '../../features/attendance/presentation/session_results_screen.dart';
-import '../../features/attendance/presentation/start_session_screen.dart';
-import '../../features/auth/presentation/login_screen.dart';
-import '../../features/auth/presentation/register_screen.dart';
-import '../../features/auth/presentation/splash_screen.dart';
-import '../../features/classes/presentation/class_details_screen.dart';
-import '../../features/classes/presentation/create_class_screen.dart';
-import '../../features/classes/presentation/join_class_screen.dart';
-import '../../features/classes/presentation/student_home_screen.dart';
-import '../../features/classes/presentation/teacher_home_screen.dart';
-import '../../features/common/design_preview/design_preview_screen.dart';
-import '../../features/quiz/data/models/quiz_question_model.dart';
-import '../../features/quiz/presentation/pages/quiz_build_screen.dart';
-import '../../features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/active_session_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/attendance_history_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/live_dashboard_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/result_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/session_results_screen.dart';
+import 'package:classtrack/features/attendance/presentation/screens/start_session_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/login_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/profile_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/register_screen.dart';
+import 'package:classtrack/features/auth/presentation/screens/splash_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/class_details_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/create_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/join_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/student_home_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/teacher_home_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
+import 'package:classtrack/features/quiz/presentation/screens/quiz_screen.dart';
 
 /// Named routes for every screen. Navigate with [Navigator.pushNamed].
 class AppRoutes {
   static const splash = 'splash';
   static const login = 'login';
   static const register = 'register';
-  static const designPreview = 'design-preview';
+  static const profile = 'profile';
 
   static const teacherHome = 'teacher';
   static const createClass = 'teacher/create-class';
@@ -45,7 +45,7 @@ class AppRoutes {
     splash: (context) => const SplashScreen(),
     login: (context) => const LoginScreen(),
     register: (context) => const RegisterScreen(),
-    designPreview: (context) => const DesignPreviewScreen(),
+    profile: (context) => const ProfileScreen(),
     teacherHome: (context) => const TeacherHomeScreen(),
     createClass: (context) => const CreateClassScreen(),
     studentHome: (context) => const StudentHomeScreen(),
@@ -66,9 +66,7 @@ class AppRoutes {
         return _page(
           settings,
           StartSessionScreen(
-            classId: _stringFrom(args, 'classId') ??
-                _stringArg(settings.arguments) ??
-                '',
+            classId: _stringFrom(args, 'classId') ?? _stringArg(settings.arguments) ?? '',
             questions: _questionsArg(args?['questions']),
           ),
         );
@@ -97,8 +95,7 @@ class AppRoutes {
         return _page(
           settings,
           QuizScreen(
-            sessionId: _stringFrom(args, 'sessionId') ??
-                _stringArg(settings.arguments),
+            sessionId: _stringFrom(args, 'sessionId') ?? _stringArg(settings.arguments),
             questions: _questionsArg(args?['questions']),
           ),
         );
@@ -109,16 +106,14 @@ class AppRoutes {
     }
   }
 
-  static MaterialPageRoute<dynamic> _page(
-      RouteSettings settings, Widget child) {
+  static MaterialPageRoute<dynamic> _page(RouteSettings settings, Widget child) {
     return MaterialPageRoute<dynamic>(
       settings: settings,
       builder: (_) => child,
     );
   }
 
-  static String? _stringArg(Object? arguments) =>
-      arguments is String ? arguments : null;
+  static String? _stringArg(Object? arguments) => arguments is String ? arguments : null;
 
   static Map<String, dynamic>? _mapArg(Object? arguments) =>
       arguments is Map ? Map<String, dynamic>.from(arguments) : null;
@@ -126,9 +121,9 @@ class AppRoutes {
   static String? _stringFrom(Map<String, dynamic>? arguments, String key) =>
       arguments?[key] as String?;
 
-  static List<QuizQuestionDraft>? _questionsArg(Object? value) {
-    if (value is List<QuizQuestionDraft>) return value;
-    if (value is List) return value.whereType<QuizQuestionDraft>().toList();
+  static List<QuizQuestion>? _questionsArg(Object? value) {
+    if (value is List<QuizQuestion>) return value;
+    if (value is List) return value.whereType<QuizQuestion>().toList();
     return null;
   }
 

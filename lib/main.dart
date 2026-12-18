@@ -1,23 +1,20 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'core/di/injection.dart';
-import 'core/error/error_messages.dart';
-import 'core/router/app_router.dart';
-import 'core/theme/app_theme.dart';
-import 'core/widgets/app_logo.dart';
-import 'core/widgets/error_view.dart';
-import 'features/auth/presentation/auth_cubit.dart';
-import 'firebase_options.dart';
+import 'package:classtrack/core/config/firebase_setup.dart';
+import 'package:classtrack/core/di/injection.dart';
+import 'package:classtrack/core/error/error_messages.dart';
+import 'package:classtrack/core/router/app_router.dart';
+import 'package:classtrack/core/theme/app_theme.dart';
+import 'package:classtrack/core/widgets/app_logo.dart';
+import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform);
+    await initFirebase();
     setupDi();
-    final auth = sl<AuthCubit>()..start();
+    final auth = sl<AuthViewModel>()..start();
     runApp(ClassTrackApp(auth: auth));
   } catch (e) {
     runApp(BootstrapErrorApp(message: ErrorMessages.bootstrap(e)));
@@ -27,7 +24,7 @@ Future<void> main() async {
 class ClassTrackApp extends StatefulWidget {
   const ClassTrackApp({super.key, required this.auth});
 
-  final AuthCubit auth;
+  final AuthViewModel auth;
 
   @override
   State<ClassTrackApp> createState() => _ClassTrackAppState();
@@ -46,7 +43,7 @@ class _ClassTrackAppState extends State<ClassTrackApp> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: widget.auth,
-      child: BlocListener<AuthCubit, AuthState>(
+      child: BlocListener<AuthViewModel, AuthState>(
         listenWhen: (previous, current) =>
             previous.status != current.status || previous.user != current.user,
         listener: (context, state) => syncAuthRoute(state),
@@ -80,45 +77,15 @@ class BootstrapErrorApp extends StatelessWidget {
         body: Column(
           children: [
             const SizedBox(height: 48),
-            const AppLogo(size: 72),
+            const AppLogo(size: 72, hero: false),
             Expanded(
               child: ErrorView(
                 title: 'Could not start ClassTrack',
                 message: message,
               ),
             ),
-            if (kDebugMode)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: TextButton(
-                  onPressed: () {
-                    runApp(const DesignPreviewApp());
-                  },
-                  child: const Text('Open Design Preview'),
-                ),
-              ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Standalone preview shell used when Firebase init failed (debug only).
-class DesignPreviewApp extends StatelessWidget {
-  const DesignPreviewApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthCubit.preview(),
-      child: MaterialApp(
-        title: 'ClassTrack Design Preview',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        initialRoute: AppRoutes.designPreview,
-        routes: AppRoutes.routes,
-        onGenerateRoute: AppRoutes.onGenerateRoute,
       ),
     );
   }

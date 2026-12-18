@@ -74,9 +74,7 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle withColor(TextStyle style, Color color) =>
-      style.copyWith(color: color);
+  static TextStyle withColor(TextStyle style, Color color) => style.copyWith(color: color);
 }
 
-TextStyle withColor(TextStyle style, Color color) =>
-    style.copyWith(color: color);
+TextStyle withColor(TextStyle style, Color color) => style.copyWith(color: color);

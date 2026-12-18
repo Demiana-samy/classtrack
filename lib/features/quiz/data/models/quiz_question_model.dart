@@ -1,31 +1,20 @@
-import '../../domain/entities/quiz_question.dart';
+import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 
-class QuizQuestionDraft extends QuizQuestion {
-  const QuizQuestionDraft({
-    required super.text,
-    required super.options,
-    required super.correctIndex,
-  });
+/// [QuizQuestion] <-> map sent to / read from Firestore.
+class QuizQuestionModel {
+  const QuizQuestionModel._();
 
-  factory QuizQuestionDraft.fromMap(Map<String, dynamic> map) {
-    return QuizQuestionDraft(
-      text: map['text'] as String? ?? '',
-      options: List<String>.from(map['options'] as List? ?? const []),
-      correctIndex: map['correctIndex'] as int? ?? 0,
-    );
-  }
-
-  factory QuizQuestionDraft.fromEntity(QuizQuestion entity) {
-    return QuizQuestionDraft(
-      text: entity.text,
-      options: entity.options,
-      correctIndex: entity.correctIndex,
-    );
-  }
-
-  Map<String, dynamic> toMap() => {
-        'text': text,
-        'options': options,
-        'correctIndex': correctIndex,
+  /// Payload for the `startSession` Cloud Function (teacher, includes the answer).
+  static Map<String, dynamic> toMap(QuizQuestion q) => {
+        'text': q.text,
+        'options': q.options,
+        'correctIndex': q.correctIndex,
       };
+
+  /// `questions/{i}` as students read it: no answer inside, so `correctIndex` is hidden.
+  static QuizQuestion fromStudentMap(Map<String, dynamic> m) => QuizQuestion(
+        text: m['text'] as String? ?? '',
+        options: List<String>.from(m['options'] as List? ?? const []),
+        correctIndex: QuizQuestion.hiddenAnswer,
+      );
 }
