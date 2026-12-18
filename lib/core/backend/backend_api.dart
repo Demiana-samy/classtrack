@@ -25,7 +25,7 @@ class BackendException implements Exception {
 /// Base URL of the Vercel deployment. Override with --dart-define=API_BASE_URL=...
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://classtrack-backend.vercel.app',
+  defaultValue: 'https://classtrack-backend-iota.vercel.app',
 );
 
 class HttpBackendApi implements BackendApi {
