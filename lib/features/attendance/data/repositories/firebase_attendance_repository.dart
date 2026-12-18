@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:classtrack/core/backend/backend_api.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/error/guard.dart';
 import 'package:classtrack/features/attendance/data/models/attendance_mappers.dart';
@@ -9,10 +9,10 @@ import 'package:classtrack/features/attendance/domain/entities/geo_position.dart
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 
 class FirebaseAttendanceRepository implements AttendanceRepository {
-  FirebaseAttendanceRepository(this._db, this._functions);
+  FirebaseAttendanceRepository(this._db, this._backend);
 
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final BackendApi _backend;
 
   CollectionReference<Map<String, dynamic>> get _records => _db.collection(Col.records);
 
@@ -24,7 +24,7 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
     List<int>? answers,
   }) =>
       guardFirebase(() async {
-        final res = await _functions.httpsCallable('submitAttendance').call({
+        final res = await _backend.call('submitAttendance', {
           'sessionId': sessionId,
           'latitude': position.latitude,
           'longitude': position.longitude,
@@ -32,7 +32,7 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
           'isMocked': position.isMocked,
           if (answers != null) 'answers': answers,
         });
-        return AttendanceResultModel.fromMap(res.data as Map);
+        return AttendanceResultModel.fromMap(res);
       });
 
   /// The `teacherID` filter is required: rules only allow the teacher's own records.

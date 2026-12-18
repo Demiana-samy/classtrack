@@ -32,21 +32,24 @@ class ErrorMessages {
   }
 
   /// Errors thrown by `startSession` / `submitAttendance` (functions/index.js).
-  static String fromFunctions(FirebaseFunctionsException e) {
-    switch (e.code) {
+  static String fromFunctions(FirebaseFunctionsException e) => fromServer(e.code, e.message);
+
+  /// Same codes from Cloud Functions (emulator) and the Vercel backend.
+  static String fromServer(String code, String? message) {
+    switch (code) {
       case 'already-exists':
         return 'A session is already running for this class.';
       case 'permission-denied':
-        return e.message ?? 'You are not allowed to do that.';
+        return message ?? 'You are not allowed to do that.';
       case 'unauthenticated':
         return 'Your login expired. Please log in again.';
       case 'invalid-argument':
-        return e.message ?? 'Some session details are not valid.';
+        return message ?? 'Some session details are not valid.';
       case 'unavailable':
       case 'deadline-exceeded':
         return 'Could not reach the server. Check your internet connection and try again.';
       case 'not-found':
-        return 'The server function was not found. Ask the leader to deploy Cloud Functions.';
+        return 'The server could not be found. Check the backend address and try again.';
       default:
         return generic;
     }

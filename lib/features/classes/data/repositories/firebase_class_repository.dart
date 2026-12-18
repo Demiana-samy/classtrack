@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:classtrack/core/backend/backend_api.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/error/guard.dart';
 import 'package:classtrack/features/classes/data/models/class_info_model.dart';
@@ -9,10 +9,10 @@ import 'package:classtrack/features/classes/domain/entities/student_info.dart';
 import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
 
 class FirebaseClassRepository implements ClassRepository {
-  FirebaseClassRepository(this._db, this._functions);
+  FirebaseClassRepository(this._db, this._backend);
 
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final BackendApi _backend;
 
   @override
   Future<String> createClass({
@@ -106,8 +106,8 @@ class FirebaseClassRepository implements ClassRepository {
   /// The code is checked by the `joinClass` Cloud Function; the app cannot write enrollments.
   @override
   Future<JoinResult> joinByCode(String code) => guardFirebase(() async {
-        final res = await _functions.httpsCallable('joinClass').call({'code': code.trim()});
-        final m = res.data as Map;
+        final res = await _backend.call('joinClass', {'code': code.trim()});
+        final m = res;
         return JoinResult(
           classId: m['classId'] as String,
           className: m['className'] as String? ?? '',

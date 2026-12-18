@@ -1,0 +1,9 @@
+{
+  "name": "classtrack-backend",
+  "private": true,
+  "description": "ClassTrack server checks on Vercel (free plan). Same logic as functions/index.js.",
+  "engines": { "node": "20.x" },
+  "dependencies": {
+    "firebase-admin": "^12.6.0"
+  }
+}

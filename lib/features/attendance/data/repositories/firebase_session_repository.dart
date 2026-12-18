@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:classtrack/core/backend/backend_api.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/error/guard.dart';
 import 'package:classtrack/features/attendance/data/models/attendance_mappers.dart';
@@ -10,14 +10,14 @@ import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 
 class FirebaseSessionRepository implements SessionRepository {
-  FirebaseSessionRepository(this._db, this._functions);
+  FirebaseSessionRepository(this._db, this._backend);
 
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final BackendApi _backend;
 
   CollectionReference<Map<String, dynamic>> get _sessions => _db.collection(Col.sessions);
 
-  /// Calls the `startSession` Cloud Function: start/expiry times come from the server clock.
+  /// Calls the `startSession` server check: start/expiry times come from the server clock.
   @override
   Future<String> startSession({
     required String classId,
@@ -27,7 +27,7 @@ class FirebaseSessionRepository implements SessionRepository {
     List<QuizQuestion>? questions,
   }) =>
       guardFirebase(() async {
-        final res = await _functions.httpsCallable('startSession').call({
+        final res = await _backend.call('startSession', {
           'classId': classId,
           'mode': mode,
           'latitude': center.latitude,
@@ -35,7 +35,7 @@ class FirebaseSessionRepository implements SessionRepository {
           'radius': radius,
           if (questions != null) 'questions': questions.map(QuizQuestionModel.toMap).toList(),
         });
-        return (res.data as Map)['sessionId'] as String;
+        return res['sessionId'] as String;
       });
 
   @override

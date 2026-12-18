@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:classtrack/core/backend/backend_api.dart';
+import 'package:classtrack/core/config/firebase_setup.dart';
 import 'package:classtrack/features/attendance/data/repositories/firebase_attendance_repository.dart';
 import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
 import 'package:classtrack/features/attendance/data/repositories/geolocator_location_repository.dart';
@@ -31,13 +33,16 @@ final sl = GetIt.instance;
 /// Production wiring: Firebase repositories.
 void setupDi() {
   final db = FirebaseFirestore.instance;
-  final functions = FirebaseFunctions.instance;
+  // Emulator mode: Cloud Functions emulator. Real app: the free Vercel backend.
+  final BackendApi backend = useEmulator
+      ? FunctionsBackendApi(FirebaseFunctions.instance)
+      : HttpBackendApi(() async => FirebaseAuth.instance.currentUser?.getIdToken());
 
   registerViewModels(
     auth: FirebaseAuthRepository(FirebaseAuth.instance, db),
-    classes: FirebaseClassRepository(db, functions),
-    sessions: FirebaseSessionRepository(db, functions),
-    attendance: FirebaseAttendanceRepository(db, functions),
+    classes: FirebaseClassRepository(db, backend),
+    sessions: FirebaseSessionRepository(db, backend),
+    attendance: FirebaseAttendanceRepository(db, backend),
     location: GeolocatorLocationRepository(),
   );
 }
