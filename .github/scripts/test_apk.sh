@@ -35,7 +35,11 @@ adb uninstall com.classtrack.classtrack
 if flutter test integration_test --dart-define=USE_EMULATOR=true > it.log 2>&1; then
   echo "::notice title=integration test::passed"
 else
-  report error "integration test" it.log
-  report error firebase firebase.log
+  adb logcat -d | grep -iE "Cloud Function|Firebase call|FirebaseFunctions|FATAL|cleartext" | cut -c1-400 > logcat.log
+  report error "app log" logcat.log
+  grep -E "failed:|Exception|Expected|Actual|_test.dart" it.log | cut -c1-400 > it_short.log
+  report error "integration test" it_short.log
+  sed 's/\x1b\[[0-9;]*m//g' firebase.log | grep -E "execution|Finished|ERROR|rror:" | cut -c1-900 > fn.log
+  report error functions fn.log
   exit 1
 fi

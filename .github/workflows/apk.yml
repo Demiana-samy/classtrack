@@ -35,10 +35,6 @@ jobs:
           set -o pipefail
           flutter build apk --release --dart-define=USE_EMULATOR=true 2>&1 | tee build.log || {
             echo "::error title=build::$(tail -60 build.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: classtrack-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
       - name: Install backend
         run: |
           npm --prefix functions install --no-audit --no-fund
@@ -56,3 +52,8 @@ jobs:
           target: google_apis
           disable-animations: true
           script: bash .github/scripts/test_apk.sh
+      # Uploaded last, so a downloadable APK is always one that passed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: classtrack-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
