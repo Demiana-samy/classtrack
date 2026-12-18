@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,12 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Flutter passes --dart-define values here, base64 encoded and comma separated.
+val useEmulator = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",")
+    .filter { it.isNotEmpty() }
+    .any { String(Base64.getDecoder().decode(it)) == "USE_EMULATOR=true" }
 
 android {
     namespace = "com.classtrack.classtrack"
@@ -31,6 +39,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The local emulators speak plain HTTP. Normal builds stay HTTPS only.
+        manifestPlaceholders["usesCleartextTraffic"] = useEmulator.toString()
     }
 
     buildTypes {

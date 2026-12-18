@@ -97,6 +97,20 @@ Notes: without `USE_EMULATOR=true` the app uses the real Firebase project. Sched
 functions (auto-closing expired sessions) do not fire in the emulator; sessions are still
 checked against their expiry time on the server. QR scanning needs a phone camera.
 
+## Test on an Android phone (APK)
+
+The APK talks to the backend running on the laptop, so both must be on the **same Wi-Fi**.
+
+1. Download `classtrack-apk` from the latest successful **Android APK** run in the repo's
+   Actions tab (GitHub login needed), unzip it, and install `app-release.apk` on the phone.
+2. Start `run.bat` on the laptop. It prints the laptop's IP address.
+3. Open the app and type that IP. It is remembered until the laptop's IP changes.
+
+If it cannot connect, allow Node.js and Java in Windows Firewall for the current network
+type, and avoid guest or university Wi-Fi that blocks devices from seeing each other
+(use a phone hotspot instead). The emulators are open to everyone on that network while
+`run.bat` is running, so use test accounts only.
+
 ## Setup (every team member)
 1. Install Flutter, Android Studio, Node.js 20, Firebase CLI (`npm i -g firebase-tools`).
 2. `git clone <repo-url> && cd classtrack && flutter pub get`

@@ -14,27 +14,29 @@ const bool useEmulator = bool.fromEnvironment('USE_EMULATOR');
 /// A `demo-` project id tells Firebase it is local only.
 const String emulatorProjectId = 'demo-classtrack';
 
+/// On a phone, `localhost` is the phone itself, so it needs the laptop's IP.
+/// The web app runs on the laptop, so it never asks.
+bool get needsServerAddress => useEmulator && !kIsWeb;
+
 const _emulatorOptions = FirebaseOptions(
-  apiKey: 'demo-api-key',
-  appId: '1:000000000000:web:0000000000000000',
-  messagingSenderId: '000000000000',
-  projectId: emulatorProjectId,
-  authDomain: '$emulatorProjectId.firebaseapp.com',
-  storageBucket: '$emulatorProjectId.appspot.com',
-);
+      apiKey: 'demo-api-key',
+      appId: kIsWeb
+          ? '1:000000000000:web:0000000000000000'
+          : '1:000000000000:android:0000000000000000',
+      messagingSenderId: '000000000000',
+      projectId: emulatorProjectId,
+      authDomain: '$emulatorProjectId.firebaseapp.com',
+      storageBucket: '$emulatorProjectId.appspot.com',
+    );
 
-/// Android emulator reaches the laptop at 10.0.2.2; web and desktop use localhost.
-String get _emulatorHost =>
-    !kIsWeb && defaultTargetPlatform == TargetPlatform.android ? '10.0.2.2' : 'localhost';
-
-Future<void> initFirebase() async {
+/// [emulatorHost] is only used with [useEmulator].
+Future<void> initFirebase({String emulatorHost = 'localhost'}) async {
   if (!useEmulator) {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     return;
   }
   await Firebase.initializeApp(options: _emulatorOptions);
-  final host = _emulatorHost;
-  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-  FirebaseFunctions.instance.useFunctionsEmulator(host, 5001);
+  await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
+  FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
+  FirebaseFunctions.instance.useFunctionsEmulator(emulatorHost, 5001);
 }

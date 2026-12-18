@@ -1,18 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:classtrack/core/config/firebase_setup.dart';
+import 'package:classtrack/core/config/server_address.dart';
 import 'package:classtrack/core/di/injection.dart';
 import 'package:classtrack/core/error/error_messages.dart';
 import 'package:classtrack/core/router/app_router.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/widgets/app_logo.dart';
 import 'package:classtrack/core/widgets/error_view.dart';
+import 'package:classtrack/core/widgets/server_address_app.dart';
 import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (needsServerAddress) {
+    final host = await ServerAddress.findWorking();
+    if (host == null) {
+      runApp(ServerAddressApp(
+        initialHost: await ServerAddress.load() ?? '',
+        onConnected: (host) async {
+          await ServerAddress.save(host);
+          await _start(emulatorHost: host);
+        },
+      ));
+      return;
+    }
+    return _start(emulatorHost: host);
+  }
+  await _start();
+}
+
+Future<void> _start({String emulatorHost = 'localhost'}) async {
   try {
-    await initFirebase();
+    await initFirebase(emulatorHost: emulatorHost);
     setupDi();
     final auth = sl<AuthViewModel>()..start();
     runApp(ClassTrackApp(auth: auth));

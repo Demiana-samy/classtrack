@@ -29,5 +29,10 @@ if exist "emulator-data\firebase-export-metadata.json" set "IMPORT=--import=emul
 echo Starting Firebase emulators in a new window...
 start "ClassTrack - Firebase Emulators" cmd /k firebase emulators:start --project demo-classtrack %IMPORT% --export-on-exit=emulator-data
 
+echo.
+echo ClassTrack on a phone: connect it to the same Wi-Fi and type this IP in the app:
+powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' }).IPv4Address.IPAddress"
+echo.
+
 call flutter pub get
 call flutter run -d chrome --dart-define=USE_EMULATOR=true
