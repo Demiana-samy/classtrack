@@ -141,6 +141,17 @@ void main() {
       expect(vm.state.isOpen, isFalse);
       await vm.close();
     });
+
+    test('when the 2 minutes are over the stored status becomes closed, once', () async {
+      final sessions = FakeSessionRepository()
+        ..session = openSession(now: DateTime.now().subtract(const Duration(minutes: 3)));
+      final vm =
+          LiveDashboardViewModel(sessions, FakeAttendanceRepository(), FakeClassRepository());
+      await vm.init(sessionId: 'session-1', teacherId: 'tea-1');
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      expect(sessions.closeCalls, 1);
+      await vm.close();
+    });
   });
 
   group('AuthViewModel (FR1)', () {

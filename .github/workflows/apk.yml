@@ -1,11 +1,11 @@
 name: Android APK
 
-# Builds the test APK (backend = Firebase emulators on a laptop) and tries it on
-# an Android emulator first.
+# Builds the APK people install (it uses the online Firebase project) and tries
+# it on an Android emulator first. The flow test uses local Firebase emulators.
 on:
   workflow_dispatch:
   push:
-    branches: [main, android-apk]
+    branches: [main, online-firebase]
     paths-ignore: ['**.md']
 
 permissions:
@@ -33,12 +33,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release --dart-define=USE_EMULATOR=true 2>&1 | tee build.log || {
+          flutter build apk --release 2>&1 | tee build.log || {
             echo "::error title=build::$(tail -60 build.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
-      - name: Install backend
-        run: |
-          npm --prefix functions install --no-audit --no-fund
-          npm install -g firebase-tools
+      - run: npm install -g firebase-tools
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

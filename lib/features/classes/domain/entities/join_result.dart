@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Answer of the `joinClass` Cloud Function.
+/// Outcome of joining a class with a code.
 class JoinResult extends Equatable {
   const JoinResult({
     required this.classId,

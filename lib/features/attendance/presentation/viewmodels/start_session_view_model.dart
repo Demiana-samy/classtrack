@@ -39,7 +39,7 @@ class StartSessionState extends Equatable {
   final bool isStarting;
   final String? error;
 
-  /// Set once the Cloud Function created the session. The screen navigates on it.
+  /// Set once the session exists. The screen navigates on it.
   final String? sessionId;
 
   bool get isQuiz => mode == Modes.quiz;
@@ -95,8 +95,8 @@ class StartSessionState extends Equatable {
 }
 
 /// ViewModel of #7 Start Session (FR3). The teacher picks the mode and radius,
-/// the app reads GPS, then the `startSession` Cloud Function creates the
-/// 2-minute session with server times.
+/// the app reads GPS, then the repository creates the 2-minute
+/// session with the server time.
 class StartSessionViewModel extends Cubit<StartSessionState> {
   StartSessionViewModel(this._sessions, this._location) : super(const StartSessionState());
 

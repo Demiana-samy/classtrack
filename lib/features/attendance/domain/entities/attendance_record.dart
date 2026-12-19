@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// One document from `attendance_records` (written only by submitAttendance).
+/// One document from `attendance_records` (written by the student, checked by firestore.rules).
 class AttendanceRecord extends Equatable {
   const AttendanceRecord({
     required this.sessionId,

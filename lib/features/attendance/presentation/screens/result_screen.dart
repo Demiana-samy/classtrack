@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:classtrack/core/animations/animated_count.dart';
 import 'package:classtrack/core/animations/shake.dart';
-import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/core/router/app_routes.dart';
 import 'package:classtrack/core/theme/app_theme.dart';
 import 'package:classtrack/core/widgets/primary_button.dart';
@@ -14,14 +12,16 @@ class ResultArgs {
     this.reason,
     this.distance,
     this.radius,
-    this.score,
+    this.scoreLater = false,
   });
 
   final bool accepted;
   final String? reason;
   final double? distance;
   final int? radius;
-  final int? score;
+
+  /// Quiz saved; the score is shown in the history when the session ends.
+  final bool scoreLater;
 }
 
 /// #15 Result — owner: Leader
@@ -32,14 +32,16 @@ class ResultScreen extends StatelessWidget {
     this.reason,
     this.distance,
     this.radius,
-    this.score,
+    this.scoreLater = false,
   });
 
   final bool accepted;
   final String? reason;
   final double? distance;
   final int? radius;
-  final int? score;
+
+  /// Quiz saved; the score is shown in the history when the session ends.
+  final bool scoreLater;
 
   @override
   Widget build(BuildContext context) {
@@ -84,20 +86,12 @@ class ResultScreen extends StatelessWidget {
                   style: const TextStyle(color: AppColors.muted, fontSize: 16),
                 ),
               ],
-              if (accepted && score != null) ...[
+              if (scoreLater) ...[
                 const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AnimatedCount(
-                      value: score!,
-                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
-                    ),
-                    const Text(
-                      '/${AppConstants.quizQuestionCount}',
-                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
-                    ),
-                  ],
+                const Text(
+                  'Quiz submitted. Your score will be in Attendance history when the session ends.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, height: 1.4),
                 ),
               ],
               const Spacer(),

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/core/error/guard.dart';
 import 'package:classtrack/features/attendance/data/models/attendance_mappers.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
@@ -10,14 +11,15 @@ import 'package:classtrack/features/quiz/data/models/quiz_question_model.dart';
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 
 class FirebaseSessionRepository implements SessionRepository {
-  FirebaseSessionRepository(this._db, this._functions);
+  FirebaseSessionRepository(this._db, this._auth);
 
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final FirebaseAuth _auth;
 
   CollectionReference<Map<String, dynamic>> get _sessions => _db.collection(Col.sessions);
 
-  /// Calls the `startSession` Cloud Function: start/expiry times come from the server clock.
+  /// The session, its questions and the answer key are one write. `startTime`
+  /// is the server clock; rules refuse any other value.
   @override
   Future<String> startSession({
     required String classId,
@@ -27,16 +29,52 @@ class FirebaseSessionRepository implements SessionRepository {
     List<QuizQuestion>? questions,
   }) =>
       guardFirebase(() async {
-        final res = await _functions.httpsCallable('startSession').call({
-          'classId': classId,
-          'mode': mode,
-          'latitude': center.latitude,
-          'longitude': center.longitude,
-          'radius': radius,
-          if (questions != null) 'questions': questions.map(QuizQuestionModel.toMap).toList(),
+        final now = DateTime.now();
+        for (final old in await fetchSessionHistory(classId)) {
+          if (old.isOpenAt(now)) {
+            throw const AppFailure('A session is already running for this class.');
+          }
+          // Time ran out while the teacher's app was closed: tidy up its status.
+          if (old.status == 'active') await closeSession(old.id);
+        }
+
+        final ref = _sessions.doc();
+        // A transaction needs the server, so a session never starts offline.
+        await _db.runTransaction((tx) async {
+          tx.set(ref, {
+            'classID': classId,
+            'teacherID': _auth.currentUser!.uid,
+            'mode': mode,
+            'latitude': center.latitude,
+            'longitude': center.longitude,
+            'radius': radius,
+            'startTime': FieldValue.serverTimestamp(),
+            'status': 'active',
+          });
+          if (questions == null) return;
+          for (var i = 0; i < questions.length; i++) {
+            tx.set(ref.collection('questions').doc('$i'),
+                QuizQuestionModel.toStudentMap(i, questions[i]));
+          }
+          tx.set(ref.collection('private').doc('answers'), {
+            'correct': questions.map((q) => q.correctIndex).toList(),
+          });
         });
-        return (res.data as Map)['sessionId'] as String;
+        await _saveExpiry(ref);
+        return ref.id;
       });
+
+  /// Stores `expiryTime` (assignment schema) from the server's start time.
+  /// If this fails the session still ends on time: rules and app use startTime.
+  Future<void> _saveExpiry(DocumentReference<Map<String, dynamic>> ref) async {
+    try {
+      final start = (await ref.get()).data()!['startTime'] as Timestamp;
+      await ref.update({
+        'expiryTime':
+            Timestamp(start.seconds + AppConstants.sessionDurationSeconds, start.nanoseconds),
+      }).timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }
 
   @override
   Stream<AttendanceSession?> watchSession(String sessionId) => _sessions
@@ -77,7 +115,7 @@ class FirebaseSessionRepository implements SessionRepository {
   List<AttendanceSession> _toSessions(QuerySnapshot<Map<String, dynamic>> q) =>
       q.docs.map((d) => AttendanceSessionModel.fromMap(d.id, d.data())).toList();
 
-  /// `questions/{0..4}` never contain the answer; the score is computed by the server.
+  /// `questions/{0..4}` never contain the answer, so a student cannot find it there.
   @override
   Future<List<QuizQuestion>> fetchQuizQuestions(String sessionId) => guardFirebase(() async {
         final q = await _sessions.doc(sessionId).collection('questions').orderBy('order').get();

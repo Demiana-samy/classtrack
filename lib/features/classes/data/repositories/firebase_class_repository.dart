@@ -1,19 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/core/error/guard.dart';
 import 'package:classtrack/features/classes/data/models/class_info_model.dart';
 import 'package:classtrack/features/classes/domain/entities/class_info.dart';
 import 'package:classtrack/features/classes/domain/entities/join_result.dart';
 import 'package:classtrack/features/classes/domain/entities/student_info.dart';
+import 'package:classtrack/features/classes/domain/logic/join_code.dart';
 import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
 
 class FirebaseClassRepository implements ClassRepository {
-  FirebaseClassRepository(this._db, this._functions);
+  FirebaseClassRepository(this._db, this._auth);
 
   final FirebaseFirestore _db;
-  final FirebaseFunctions _functions;
+  final FirebaseAuth _auth;
 
+  /// The class and `joinCodes/{code}` are one write; rules refuse a code that is taken.
   @override
   Future<String> createClass({
     required String name,
@@ -23,12 +26,19 @@ class FirebaseClassRepository implements ClassRepository {
   }) =>
       guardFirebase(() async {
         final ref = _db.collection(Col.classes).doc();
-        await ref.set({
-          'name': name.trim(),
-          'semester': semester.trim(),
-          'teacherID': teacherId,
-          'joinCode': joinCode,
-          'createdAt': FieldValue.serverTimestamp(),
+        final codeRef = _db.collection(Col.joinCodes).doc(joinCode);
+        if ((await codeRef.get()).exists) {
+          throw const AppFailure('This code is already used. Generate a new one.');
+        }
+        await _db.runTransaction((tx) async {
+          tx.set(ref, {
+            'name': name.trim(),
+            'semester': semester.trim(),
+            'teacherID': teacherId,
+            'joinCode': joinCode,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+          tx.set(codeRef, {'classID': ref.id, 'teacherID': teacherId});
         });
         return ref.id;
       }, fallback: 'Could not create the class. Check your connection.');
@@ -103,15 +113,42 @@ class FirebaseClassRepository implements ClassRepository {
         return data == null ? null : ClassInfoModel.fromMap(doc.id, data);
       });
 
-  /// The code is checked by the `joinClass` Cloud Function; the app cannot write enrollments.
+  /// The code is sent with the enrollment and `firestore.rules` compare it with
+  /// the code of the class, so nobody can enroll without it.
   @override
   Future<JoinResult> joinByCode(String code) => guardFirebase(() async {
-        final res = await _functions.httpsCallable('joinClass').call({'code': code.trim()});
-        final m = res.data as Map;
+        const invalid = AppFailure('That class code is not valid.');
+        final clean = JoinCode.normalize(code);
+        if (clean.length != JoinCode.length) throw invalid;
+        final found = await _db.collection(Col.joinCodes).doc(clean).get();
+        if (!found.exists) throw invalid;
+
+        final classId = found.data()!['classID'] as String;
+        final uid = _auth.currentUser!.uid;
+        final ref = _db.collection(Col.enrollments).doc('${classId}_$uid');
+        final alreadyJoined = (await ref.get()).exists;
+        if (!alreadyJoined) {
+          try {
+            await _db.runTransaction((tx) async {
+              tx.set(ref, {
+                'classID': classId,
+                'studentID': uid,
+                'joinedAt': FieldValue.serverTimestamp(),
+              });
+              tx.set(ref.collection('private').doc('join'), {'classID': classId, 'code': clean});
+            });
+          } on FirebaseException catch (e) {
+            if (e.code == 'permission-denied') {
+              throw const AppFailure('Only students can join a class.');
+            }
+            rethrow;
+          }
+        }
+        final info = await fetchClassInfo(classId);
         return JoinResult(
-          classId: m['classId'] as String,
-          className: m['className'] as String? ?? '',
-          alreadyJoined: m['alreadyJoined'] == true,
+          classId: classId,
+          className: info?.name ?? '',
+          alreadyJoined: alreadyJoined,
         );
       });
 

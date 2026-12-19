@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:classtrack/features/attendance/data/repositories/firebase_attendance_repository.dart';
@@ -31,13 +30,13 @@ final sl = GetIt.instance;
 /// Production wiring: Firebase repositories.
 void setupDi() {
   final db = FirebaseFirestore.instance;
-  final functions = FirebaseFunctions.instance;
+  final auth = FirebaseAuth.instance;
 
   registerViewModels(
-    auth: FirebaseAuthRepository(FirebaseAuth.instance, db),
-    classes: FirebaseClassRepository(db, functions),
-    sessions: FirebaseSessionRepository(db, functions),
-    attendance: FirebaseAttendanceRepository(db, functions),
+    auth: FirebaseAuthRepository(auth, db),
+    classes: FirebaseClassRepository(db, auth),
+    sessions: FirebaseSessionRepository(db, auth),
+    attendance: FirebaseAttendanceRepository(db, auth),
     location: GeolocatorLocationRepository(),
   );
 }

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 
-/// One document from `attendance_sessions` (written only by the startSession Cloud Function).
+/// One document from `attendance_sessions` (written by the teacher, checked by firestore.rules).
 class AttendanceSession extends Equatable {
   const AttendanceSession({
     required this.id,

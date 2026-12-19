@@ -1,4 +1,4 @@
-/// Maps `submitAttendance` reason codes from functions/index.js to UI copy.
+/// Why an attempt was not accepted, and the sentence shown to the student.
 class AttendanceReasons {
   static const sessionExpired = 'session_expired';
   static const notEnrolled = 'not_enrolled';

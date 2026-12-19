@@ -93,7 +93,9 @@ class LiveDashboardViewModel extends Cubit<LiveDashboardState> {
   Future<void> init({required String sessionId, required String teacherId}) async {
     _sessionId = sessionId;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!isClosed) emit(state.copyWith(now: DateTime.now()));
+      if (isClosed) return;
+      emit(state.copyWith(now: DateTime.now()));
+      _closeWhenTimeIsUp();
     });
     if (sessionId.isEmpty) {
       emit(state.copyWith(status: LiveStatus.notFound));
@@ -143,7 +145,7 @@ class LiveDashboardViewModel extends Cubit<LiveDashboardState> {
   }
 
   /// Closes the session now (status -> closed). Late students are then rejected
-  /// with "session_expired" by submitAttendance.
+  /// by `firestore.rules`.
   Future<void> endSession() async {
     if (state.isEnding || !state.isOpen) return;
     emit(state.copyWith(isEnding: true, error: () => null));
@@ -152,6 +154,21 @@ class LiveDashboardViewModel extends Cubit<LiveDashboardState> {
       if (!isClosed) emit(state.copyWith(isEnding: false, session: state.session?.closed()));
     } on AppFailure catch (e) {
       if (!isClosed) emit(state.copyWith(isEnding: false, error: () => e.message));
+    }
+  }
+
+  bool _autoClosed = false;
+
+  /// The rules already refuse attempts after 2 minutes; this only updates the
+  /// stored `status`. If it fails, the next session of the class does it.
+  Future<void> _closeWhenTimeIsUp() async {
+    final s = state.session;
+    if (_autoClosed || s == null || s.status != 'active' || s.isOpenAt(state.now)) return;
+    _autoClosed = true;
+    try {
+      await _sessions.closeSession(_sessionId);
+    } on AppFailure {
+      // Not important for the teacher.
     }
   }
 

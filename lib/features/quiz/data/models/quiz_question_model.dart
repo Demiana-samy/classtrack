@@ -1,14 +1,15 @@
 import 'package:classtrack/features/quiz/domain/entities/quiz_question.dart';
 
-/// [QuizQuestion] <-> map sent to / read from Firestore.
+/// [QuizQuestion] <-> Firestore map.
 class QuizQuestionModel {
   const QuizQuestionModel._();
 
-  /// Payload for the `startSession` Cloud Function (teacher, includes the answer).
-  static Map<String, dynamic> toMap(QuizQuestion q) => {
-        'text': q.text,
-        'options': q.options,
-        'correctIndex': q.correctIndex,
+  /// `questions/{order}`: everything except the correct answer, which goes to
+  /// `private/answers`.
+  static Map<String, dynamic> toStudentMap(int order, QuizQuestion q) => {
+        'order': order,
+        'text': q.text.trim(),
+        'options': q.options.map((o) => o.trim()).toList(),
       };
 
   /// `questions/{i}` as students read it: no answer inside, so `correctIndex` is hidden.

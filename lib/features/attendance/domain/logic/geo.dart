@@ -2,9 +2,8 @@ import 'dart:math' as math;
 
 /// Distance math, pure Dart (unit tested, no device needed).
 ///
-/// The app uses it only to SHOW the student how far they are before they tap
-/// PUNCH IN. The decision is made again by the `submitAttendance` Cloud
-/// Function with the same formula, because a phone can fake its location.
+/// The app uses it to show the student how far they are. `firestore.rules`
+/// measure the distance again on the server when the record is written.
 class Geo {
   const Geo._();
 

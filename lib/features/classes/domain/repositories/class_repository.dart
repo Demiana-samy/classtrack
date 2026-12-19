@@ -27,7 +27,7 @@ abstract interface class ClassRepository {
   /// Null if the class is missing or not readable.
   Future<ClassInfo?> fetchClassInfo(String classId);
 
-  /// Student joins with a code; the server checks it (`joinClass` function).
+  /// Student joins with a code; `firestore.rules` check it.
   Future<JoinResult> joinByCode(String code);
 
   /// IDs of the classes the student is enrolled in, live.

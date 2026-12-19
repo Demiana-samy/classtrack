@@ -1,78 +1,245 @@
 rules_version = '2';
+
+// ClassTrack has no server code (free Spark plan): these rules ARE the backend.
+// They run on Google's servers for every read and write, so a modified app
+// cannot skip them. The app's own checks only give friendly messages.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
 
-    function userDoc(uid) {
-      return get(/databases/$(database)/documents/users/$(uid)).data;
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
-    function isTeacher() { return signedIn() && userDoc(request.auth.uid).role == 'teacher'; }
+    function isTeacher() { return signedIn() && role() == 'teacher'; }
 
     function isEnrolled(classId) {
       return exists(/databases/$(database)/documents/enrollments/$(classId + '_' + request.auth.uid));
     }
 
+    function sessionData(sessionId) {
+      return get(/databases/$(database)/documents/attendance_sessions/$(sessionId)).data;
+    }
+
+    // Exactly 2 minutes from the server's own start time. The phone clock and
+    // the stored expiryTime are never trusted for this.
+    function endOf(s) { return s.startTime + duration.value(2, 'm'); }
+    function isOpen(s) { return s.status == 'active' && request.time < endOf(s); }
+
+    function validPoint(d) {
+      return d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+          && d.longitude is number && d.longitude >= -180 && d.longitude <= 180;
+    }
+
+    // Meters between two documents that have latitude / longitude.
+    function metersBetween(a, b) {
+      return latlng.value(a.latitude, a.longitude).distance(latlng.value(b.latitude, b.longitude));
+    }
+
     match /users/{uid} {
       allow read: if signedIn();
-      allow create: if request.auth.uid == uid
+      allow create: if signedIn() && request.auth.uid == uid
                     && request.resource.data.role in ['teacher', 'student'];
       // role can never change after registration
-      allow update: if request.auth.uid == uid
+      allow update: if signedIn() && request.auth.uid == uid
                     && request.resource.data.role == resource.data.role;
     }
 
-    // Only the owning teacher and enrolled students can read a class, so join
-    // codes are not visible to everyone. Joining goes through the joinClass function.
+    // Only the owning teacher and enrolled students can read a class.
     match /classes/{classId} {
       allow read: if signedIn()
                   && (resource.data.teacherID == request.auth.uid || isEnrolled(classId));
-      allow create: if isTeacher() && request.resource.data.teacherID == request.auth.uid;
+      // Written together with joinCodes/{code}, which makes the code unique.
+      allow create: if isTeacher()
+                    && request.resource.data.teacherID == request.auth.uid
+                    && getAfter(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode))
+                         .data.classID == classId;
       // owner can rename; ownership and join code never change
-      allow update: if resource.data.teacherID == request.auth.uid
+      allow update: if signedIn() && resource.data.teacherID == request.auth.uid
                     && request.resource.data.teacherID == resource.data.teacherID
                     && request.resource.data.joinCode == resource.data.joinCode;
-      allow delete: if resource.data.teacherID == request.auth.uid;
+      allow delete: if signedIn() && resource.data.teacherID == request.auth.uid;
+    }
+
+    // code -> class. Readable one at a time by someone who already has the
+    // code; the list can never be read, so codes cannot be collected.
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isTeacher()
+                    && code.matches('[A-Z0-9]{6}')
+                    && request.resource.data.keys().hasOnly(['classID', 'teacherID'])
+                    && request.resource.data.teacherID == request.auth.uid
+                    && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classID))
+                         .data.joinCode == code
+                    && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classID))
+                         .data.teacherID == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.teacherID == request.auth.uid;
     }
 
     // Doc id is classId_studentId: one enrollment per student per class.
-    // Created only by the joinClass Cloud Function (it checks the join code).
     match /enrollments/{id} {
       allow read: if signedIn();
-      allow create, update: if false;
+      // The student must send the right join code in private/join (same write).
+      allow create: if signedIn() && role() == 'student'
+                    && request.resource.data.keys().hasOnly(['classID', 'studentID', 'joinedAt'])
+                    && request.resource.data.studentID == request.auth.uid
+                    && id == request.resource.data.classID + '_' + request.auth.uid
+                    && request.resource.data.joinedAt == request.time
+                    && getAfter(/databases/$(database)/documents/enrollments/$(id)/private/join).data.code
+                       == get(/databases/$(database)/documents/classes/$(request.resource.data.classID)).data.joinCode;
+      allow update: if false;
       allow delete: if signedIn() && resource.data.studentID == request.auth.uid;
+
+      // Never readable: enrollments are, and the code must not leak through them.
+      match /private/join {
+        allow read, delete: if false;
+        allow create, update: if signedIn()
+                    && request.resource.data.keys().hasOnly(['code', 'classID'])
+                    && id == request.resource.data.classID + '_' + request.auth.uid;
+      }
     }
 
-    // Sessions are created by the startSession Cloud Function only (server-set times).
     match /attendance_sessions/{sessionId} {
-      allow read: if signedIn();
-      allow create, delete: if false;
-      // teacher may only close their own session early
-      allow update: if resource.data.teacherID == request.auth.uid
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-                    && request.resource.data.status == 'closed';
-
-      // questions WITHOUT answers: any signed-in user (enrolled students) can read
-      match /questions/{q} {
-        allow read: if signedIn();
-        allow write: if false;
+      function hasQuestion(n) {
+        return existsAfter(/databases/$(database)/documents/attendance_sessions/$(sessionId)/questions/$(n));
       }
-      // correct answers: nobody from the client (Cloud Function uses admin SDK)
-      match /private/{doc} {
-        allow read, write: if false;
+
+      function quizComplete() {
+        return hasQuestion('0') && hasQuestion('1') && hasQuestion('2')
+            && hasQuestion('3') && hasQuestion('4')
+            && existsAfter(/databases/$(database)/documents/attendance_sessions/$(sessionId)/private/answers);
+      }
+
+      // True only for the write that creates the session, so the quiz and its
+      // answers cannot change once students can see them.
+      function creatingOwnSession() {
+        return signedIn()
+            && !exists(/databases/$(database)/documents/attendance_sessions/$(sessionId))
+            && getAfter(/databases/$(database)/documents/attendance_sessions/$(sessionId))
+                 .data.teacherID == request.auth.uid;
+      }
+
+      allow read: if signedIn();
+      allow create: if isTeacher()
+                    && request.resource.data.keys().hasOnly(['classID', 'teacherID', 'mode',
+                         'latitude', 'longitude', 'radius', 'startTime', 'status'])
+                    && request.resource.data.teacherID == request.auth.uid
+                    && get(/databases/$(database)/documents/classes/$(request.resource.data.classID))
+                         .data.teacherID == request.auth.uid
+                    && request.resource.data.startTime == request.time
+                    && request.resource.data.status == 'active'
+                    && validPoint(request.resource.data)
+                    && request.resource.data.radius is number
+                    && request.resource.data.radius >= 10 && request.resource.data.radius <= 500
+                    && (request.resource.data.mode == 'punch_in'
+                        || (request.resource.data.mode == 'quiz' && quizComplete()));
+      allow update: if signedIn() && resource.data.teacherID == request.auth.uid
+                    && (
+                      // end the session early; it can never be opened again
+                      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                        && request.resource.data.status == 'closed')
+                      // store expiryTime once: exactly startTime + 2 minutes
+                      || (!('expiryTime' in resource.data)
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expiryTime'])
+                        && request.resource.data.expiryTime == endOf(resource.data))
+                    );
+      allow delete: if false;
+
+      // Questions WITHOUT answers.
+      match /questions/{q} {
+        allow read: if signedIn()
+                    && (sessionData(sessionId).teacherID == request.auth.uid
+                        || isEnrolled(sessionData(sessionId).classID));
+        allow create: if creatingOwnSession()
+                    && q in ['0', '1', '2', '3', '4']
+                    && request.resource.data.keys().hasOnly(['order', 'text', 'options'])
+                    && request.resource.data.text is string && request.resource.data.text.size() > 0
+                    && request.resource.data.options is list && request.resource.data.options.size() == 4;
+        allow update, delete: if false;
+      }
+
+      // Correct answers: the teacher any time; students only when the session
+      // is over, when nobody can submit anymore (used to show their score).
+      match /private/answers {
+        allow get: if signedIn()
+                    && (sessionData(sessionId).teacherID == request.auth.uid
+                        || (!isOpen(sessionData(sessionId)) && isEnrolled(sessionData(sessionId).classID)));
+        allow list: if false;
+        allow create: if creatingOwnSession()
+                    && request.resource.data.keys().hasOnly(['correct'])
+                    && request.resource.data.correct is list && request.resource.data.correct.size() == 5;
+        allow update, delete: if false;
       }
     }
 
-    // Written by the submitAttendance Cloud Function only.
-    // A student reads only their own records (they contain GPS); the teacher
-    // reads the records of their sessions. Queries must filter on
-    // studentID == uid or teacherID == uid to match these rules.
+    // Assignment section 7, decided here: active session -> enrolled -> GPS ->
+    // within radius -> not already present. Doc id sessionId_studentId = one
+    // record per student per session.
     match /attendance_records/{id} {
-      allow read: if signedIn()
+      function validAnswers(a) {
+        return a is list && a.size() == 5
+            && a[0] in [0, 1, 2, 3] && a[1] in [0, 1, 2, 3] && a[2] in [0, 1, 2, 3]
+            && a[3] in [0, 1, 2, 3] && a[4] in [0, 1, 2, 3];
+      }
+
+      function validAttempt(r, s) {
+        let meters = metersBetween(r, s);
+        let present = r.status == 'present';
+        let answered = 'answers' in r;
+        return id == r.sessionID + '_' + request.auth.uid
+            && r.studentID == request.auth.uid
+            && r.classID == s.classID
+            && r.teacherID == s.teacherID
+            && r.timestamp == request.time
+            && isOpen(s)
+            && isEnrolled(s.classID)
+            && r.status in ['present', 'rejected']
+            && r.locationVerified == present
+            && r.mockLocation is bool
+            && (!present || (meters <= s.radius && !r.mockLocation))
+            // the distance the teacher sees must be the real one
+            && r.distance is number
+            && math.abs(r.distance - meters) <= 1 + meters * 0.01
+            && r.quizSubmitted == answered
+            && (!answered || (s.mode == 'quiz' && validAnswers(r.answers)))
+            && (!present || s.mode != 'quiz' || answered);
+      }
+
+      function allowedAttempt() {
+        return signedIn()
+            && request.resource.data.keys().hasOnly(['sessionID', 'studentID', 'classID', 'teacherID',
+                 'timestamp', 'latitude', 'longitude', 'distance', 'status', 'locationVerified',
+                 'mockLocation', 'quizSubmitted', 'answers'])
+            && validPoint(request.resource.data)
+            && validAttempt(request.resource.data, sessionData(request.resource.data.sessionID));
+      }
+
+      // The teacher's app marks the quiz from the saved answers, after the
+      // session is over, and can change nothing else in a record.
+      function teacherStoresScore() {
+        return signedIn() && resource.data.teacherID == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quizScore'])
+            && 'answers' in resource.data
+            && request.resource.data.quizScore in [0, 1, 2, 3, 4, 5]
+            && !isOpen(sessionData(resource.data.sessionID));
+      }
+
+      // A student reads only their own records (they contain GPS); the teacher
+      // reads the records of their sessions. Queries must filter on
+      // studentID == uid or teacherID == uid to match these rules.
+      allow read: if signedIn() && resource != null
                   && (resource.data.studentID == request.auth.uid
                       || resource.data.teacherID == request.auth.uid);
-      allow write: if false;
+      // "Do I have a record yet?" before the first attempt.
+      allow get: if signedIn() && resource == null && id.matches('.*_' + request.auth.uid);
+
+      allow create: if allowedAttempt();
+      // A rejected student may try again while the session is open. "present" is final.
+      allow update: if (resource.data.status == 'rejected' && allowedAttempt()) || teacherStoresScore();
+      allow delete: if false;
     }
   }
 }

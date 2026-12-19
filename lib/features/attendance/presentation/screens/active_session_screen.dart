@@ -75,7 +75,7 @@ class _ActiveSessionView extends StatelessWidget {
               reason: r.reason,
               distance: r.distance,
               radius: r.radius?.toInt(),
-              score: r.quizScore,
+              scoreLater: r.accepted && (state.session?.isQuiz ?? false),
             ),
           );
           return;

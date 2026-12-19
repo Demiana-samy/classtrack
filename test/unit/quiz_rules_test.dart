@@ -49,16 +49,21 @@ void main() {
       expect(QuizScorer.score(questions, [0, 1, 2, 0, 1]), 3);
     });
 
+    test('saved answers are marked with the answer key', () {
+      expect(QuizScorer.countCorrect([0, 1, 2, 3, 0], [0, 1, 2, 3, 0]), 5);
+      expect(QuizScorer.countCorrect([0, 1, 2, 3, 0], [1, 1, 2, 0, 0]), 3);
+    });
+
     test('unanswered questions score 0', () {
       expect(QuizScorer.score(questions, [null, null, null, null, null]), 0);
     });
   });
 
   group('QuizQuestionModel (Firestore mapping)', () {
-    test('teacher payload has text, options and correctIndex', () {
-      final map = QuizQuestionModel.toMap(_q(correctIndex: 2));
-      expect(map.keys.toSet(), {'text', 'options', 'correctIndex'});
-      expect(map['correctIndex'], 2);
+    test('the question students can read is saved without the answer', () {
+      final map = QuizQuestionModel.toStudentMap(3, _q(correctIndex: 2));
+      expect(map.keys.toSet(), {'order', 'text', 'options'});
+      expect(map['order'], 3);
     });
 
     test('a student copy never contains the answer', () {

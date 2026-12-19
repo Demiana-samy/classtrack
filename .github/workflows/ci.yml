@@ -32,8 +32,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Check Cloud Functions syntax
-        run: node --check functions/index.js
       - name: Firestore rules tests (emulator)
         working-directory: firebase_tests
         run: |

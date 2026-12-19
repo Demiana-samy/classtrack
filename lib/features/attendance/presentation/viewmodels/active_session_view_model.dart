@@ -53,7 +53,7 @@ class ActiveSessionState extends Equatable {
   /// GPS off or permission blocked: the screen shows an "Open settings" button.
   final LocationProblem? settingsProblem;
 
-  /// Answer from submitAttendance. The screen navigates to Result (#15) on it.
+  /// Outcome of the attempt. The screen navigates to Result (#15) on it.
   final AttendanceResult? result;
 
   final List<QuizQuestion>? quizQuestions;
@@ -135,7 +135,7 @@ class ActiveSessionState extends Equatable {
 
 /// ViewModel of #13 Active Session (student, FR4 + FR5).
 /// Shows the live countdown and the distance to the teacher, then sends the
-/// punch-in or the quiz answers to `submitAttendance`. The server decides.
+/// punch-in or the quiz answers. `firestore.rules` decide on the server.
 class ActiveSessionViewModel extends Cubit<ActiveSessionState> {
   ActiveSessionViewModel(this._sessions, this._attendance, this._location, this._classes)
       : super(ActiveSessionState(now: DateTime.now()));

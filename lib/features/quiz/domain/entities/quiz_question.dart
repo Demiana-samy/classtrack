@@ -8,7 +8,7 @@ class QuizQuestion {
     required this.correctIndex,
   });
 
-  /// `correctIndex` of a question a student downloaded: the answer stays on the server.
+  /// `correctIndex` of a question a student downloaded: the answer is not in it.
   static const hiddenAnswer = -1;
 
   final String text;
@@ -65,6 +65,15 @@ class QuizScorer {
       if (answers[i] == questions[i].correctIndex) {
         total++;
       }
+    }
+    return total;
+  }
+
+  /// Marks saved [answers] against the answer key of the session.
+  static int countCorrect(List<int> key, List<int> answers) {
+    var total = 0;
+    for (var i = 0; i < key.length && i < answers.length; i++) {
+      if (answers[i] == key[i]) total++;
     }
     return total;
   }

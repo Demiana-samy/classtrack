@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Answer of the `submitAttendance` Cloud Function. The server decides, the app only shows it.
+/// Outcome of one attempt. `firestore.rules` decide, the app only shows it.
 class AttendanceResult extends Equatable {
   const AttendanceResult({
     required this.accepted,
@@ -8,16 +8,17 @@ class AttendanceResult extends Equatable {
     this.reason,
     this.distance,
     this.radius,
-    this.quizScore,
   });
+
+  AttendanceResult because(String reason) =>
+      AttendanceResult(accepted: accepted, status: status, reason: reason);
 
   final bool accepted;
   final String status; // present | rejected
   final String? reason; // see AttendanceReasons
   final double? distance;
   final num? radius;
-  final int? quizScore;
 
   @override
-  List<Object?> get props => [accepted, status, reason, distance, radius, quizScore];
+  List<Object?> get props => [accepted, status, reason, distance, radius];
 }

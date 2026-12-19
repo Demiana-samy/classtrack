@@ -134,7 +134,7 @@ class AppRoutes {
         reason: arguments.reason,
         distance: arguments.distance,
         radius: arguments.radius,
-        score: arguments.score,
+        scoreLater: arguments.scoreLater,
       );
     }
     final map = _mapArg(arguments);
@@ -143,7 +143,6 @@ class AppRoutes {
       reason: map?['reason'] as String?,
       distance: _doubleFrom(map?['distance']),
       radius: _intFrom(map?['radius']),
-      score: _intFrom(map?['score']),
     );
   }
 

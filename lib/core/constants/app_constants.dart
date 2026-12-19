@@ -10,6 +10,7 @@ class AppConstants {
 class Col {
   static const users = 'users';
   static const classes = 'classes';
+  static const joinCodes = 'joinCodes';
   static const enrollments = 'enrollments';
   static const sessions = 'attendance_sessions';
   static const records = 'attendance_records';

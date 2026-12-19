@@ -16,7 +16,7 @@ class GeoPosition extends Equatable {
   final double accuracy;
 
   /// True when Android reports the fix comes from a mock-location app.
-  /// Sent to the server, which rejects the attempt (security risk: fake GPS).
+  /// The attempt is then saved as rejected (security risk: fake GPS).
   final bool isMocked;
 
   @override

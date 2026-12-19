@@ -6,7 +6,7 @@ import 'package:classtrack/features/attendance/domain/entities/geo_position.dart
 /// Contract for attendance records (FR4, FR6, FR8). Implemented by
 /// `FirebaseAttendanceRepository`. Futures throw [AppFailure].
 abstract interface class AttendanceRepository {
-  /// The ONLY way to create a record. The server checks time, enrollment,
+  /// The ONLY way to create a record. `firestore.rules` check time, enrollment,
   /// distance and "one record per student" (FR7). [answers] only in quiz mode.
   Future<AttendanceResult> submit({
     required String sessionId,

@@ -32,14 +32,14 @@ void main() {
     expect(find.byIcon(Icons.close), findsOneWidget);
   });
 
-  testWidgets('accepted result shows check, distance, radius, and score', (tester) async {
+  testWidgets('accepted result shows check, distance, radius, and where the score will be', (tester) async {
     await tester.pumpWidget(
       _wrap(
         const ResultScreen(
           accepted: true,
           distance: 12.4,
           radius: 50,
-          score: 4,
+          scoreLater: true,
         ),
       ),
     );
@@ -48,9 +48,7 @@ void main() {
     expect(find.text('Accepted'), findsOneWidget);
     expect(find.text('You are 12 m away.'), findsOneWidget);
     expect(find.text('Allowed radius is 50 m.'), findsOneWidget);
-    // AnimatedCount counts up to the score, then "/5" follows.
-    expect(find.text('4'), findsOneWidget);
-    expect(find.text('/5'), findsOneWidget);
+    expect(find.textContaining('Your score will be in Attendance history'), findsOneWidget);
     expect(find.byIcon(Icons.check), findsOneWidget);
     expect(find.text('Back to home'), findsOneWidget);
   });

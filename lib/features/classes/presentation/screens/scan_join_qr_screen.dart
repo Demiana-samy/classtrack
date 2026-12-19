@@ -18,7 +18,7 @@ class QrScanResult {
 ///
 /// `mobile_scanner` runs Google ML Kit Barcode Scanning on Android (bundled
 /// model, works offline) and Apple Vision on iOS. No image ever leaves the
-/// phone; only the 6-character code is sent to the `joinClass` function.
+/// phone; only the 6-character code is sent to the server.
 class ScanJoinQrScreen extends StatefulWidget {
   const ScanJoinQrScreen({super.key});
 
