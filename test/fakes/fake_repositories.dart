@@ -11,8 +11,10 @@ import 'package:classtrack/features/attendance/domain/entities/attendance_result
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
 import 'package:classtrack/features/attendance/domain/entities/geo_position.dart';
 import 'package:classtrack/features/attendance/domain/entities/location_failure.dart';
+import 'package:classtrack/features/attendance/domain/logic/session_results.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/location_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/results_exporter.dart';
 import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
 import 'package:classtrack/features/auth/domain/entities/app_user.dart';
 import 'package:classtrack/features/auth/domain/repositories/auth_repository.dart';
@@ -245,4 +247,18 @@ class FakeLocationRepository implements LocationRepository {
 
   @override
   Future<void> openSettings(LocationProblem problem) async => opened.add(problem);
+}
+
+class FakeResultsExporter implements ResultsExporter {
+  /// False = the teacher cancelled.
+  bool saved = true;
+  AppFailure? failure;
+  final exported = <SessionResults>[];
+
+  @override
+  Future<bool> saveExcel(SessionResults results, {required String className}) async {
+    if (failure != null) throw failure!;
+    exported.add(results);
+    return saved;
+  }
 }

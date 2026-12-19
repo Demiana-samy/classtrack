@@ -117,16 +117,12 @@ class SessionResults {
     return a.name.toLowerCase().compareTo(b.name.toLowerCase());
   }
 
-  /// CSV for the "Export CSV" button (bonus feature in the assignment).
-  String toCsv({String className = ''}) {
-    String cell(Object? v) {
-      final t = v?.toString() ?? '';
-      return t.contains(RegExp(r'[",\n]')) ? '"${t.replaceAll('"', '""')}"' : t;
-    }
-
+  /// Header + one row per student, used by the Excel file and the CSV
+  /// (bonus feature in the assignment).
+  List<List<Object?>> toTable({String className = ''}) {
     final quiz = session.mode == Modes.quiz;
-    final b = StringBuffer()
-      ..writeln([
+    return [
+      [
         'Class',
         'Session ID',
         'Student',
@@ -135,18 +131,30 @@ class SessionResults {
         if (quiz) 'Quiz',
         if (quiz) 'Score',
         'Attendance',
-      ].join(','));
-    for (final r in rows) {
-      b.writeln([
-        cell(className),
-        cell(session.id),
-        cell(r.name),
-        cell(r.studentNumber),
-        r.distance == null ? '' : r.distance!.round().toString(),
-        if (quiz) r.quizSubmitted ? 'Submitted' : 'Not submitted',
-        if (quiz) r.quizScore == null ? '' : '${r.quizScore}/${AppConstants.quizQuestionCount}',
-        _label(r.status),
-      ].join(','));
+      ],
+      for (final r in rows)
+        [
+          className,
+          session.id,
+          r.name,
+          r.studentNumber,
+          r.distance?.round(),
+          if (quiz) r.quizSubmitted ? 'Submitted' : 'Not submitted',
+          if (quiz) r.quizScore == null ? null : '${r.quizScore}/${AppConstants.quizQuestionCount}',
+          _label(r.status),
+        ],
+    ];
+  }
+
+  String toCsv({String className = ''}) {
+    String cell(Object? v) {
+      final t = v?.toString() ?? '';
+      return t.contains(RegExp(r'[",\n]')) ? '"${t.replaceAll('"', '""')}"' : t;
+    }
+
+    final b = StringBuffer();
+    for (final row in toTable(className: className)) {
+      b.writeln(row.map(cell).join(','));
     }
     return b.toString();
   }

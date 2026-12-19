@@ -1,3 +1,4 @@
+import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
 import 'package:classtrack/features/attendance/presentation/viewmodels/session_results_view_model.dart';
@@ -78,11 +79,19 @@ void main() {
           quizSubmitted: true,
         ),
       ];
-    final vm = SessionResultsViewModel(sessions, attendance, classes);
+    final exporter = FakeResultsExporter();
+    final vm = SessionResultsViewModel(sessions, attendance, classes, exporter);
     await vm.load(sessionId: 'session-1', teacherId: 'tea-1');
     final r = vm.state.results!;
     expect(vm.state.className, 'Mobile Programming');
     expect([r.present, r.rejected, r.absent], [1, 1, 1]);
+
+    expect(await vm.exportExcel(), 'Excel file saved.');
+    expect(exporter.exported.single, r);
+    exporter.saved = false;
+    expect(await vm.exportExcel(), isNull, reason: 'the teacher cancelled');
+    exporter.failure = const AppFailure('Could not save the Excel file. Try again.');
+    expect(await vm.exportExcel(), 'Could not save the Excel file. Try again.');
     await vm.close();
   });
 }

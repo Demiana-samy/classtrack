@@ -39,17 +39,20 @@ class _ResultsView extends StatelessWidget {
 
   static final _date = DateFormat('d MMM yyyy · HH:mm');
 
-  Future<void> _exportCsv(BuildContext context, SessionResultsState state) async {
+  Future<void> _exportExcel(BuildContext context) async {
+    final message = await context.read<SessionResultsViewModel>().exportExcel();
+    if (message != null && context.mounted) _show(context, message);
+  }
+
+  Future<void> _copyCsv(BuildContext context, SessionResultsState state) async {
     final csv = state.results!.toCsv(className: state.className);
     await Clipboard.setData(ClipboardData(text: csv));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        backgroundColor: AppColors.card,
-        content: Text('CSV copied. Paste it into Excel or Google Sheets.'),
-      ),
-    );
+    if (context.mounted) _show(context, 'CSV copied.');
   }
+
+  void _show(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(backgroundColor: AppColors.card, content: Text(message)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -132,9 +135,17 @@ class _ResultsView extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: PrimaryButton(
-                    label: 'Export CSV',
-                    onPressed: r.rows.isEmpty ? null : () => _exportCsv(context, state),
+                  child: Column(
+                    children: [
+                      PrimaryButton(
+                        label: 'Export to Excel',
+                        onPressed: r.rows.isEmpty ? null : () => _exportExcel(context),
+                      ),
+                      TextButton(
+                        onPressed: r.rows.isEmpty ? null : () => _copyCsv(context, state),
+                        child: const Text('Copy as CSV'),
+                      ),
+                    ],
                   ),
                 ),
               ],

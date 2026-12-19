@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/results_exporter.dart';
 import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
 import 'package:classtrack/features/attendance/domain/logic/session_results.dart';
 
@@ -27,12 +29,23 @@ class SessionResultsState extends Equatable {
 /// ViewModel of #10 Session Results (FR8): present, rejected and absent
 /// students, ordered by score.
 class SessionResultsViewModel extends Cubit<SessionResultsState> {
-  SessionResultsViewModel(this._sessions, this._attendance, this._classes)
+  SessionResultsViewModel(this._sessions, this._attendance, this._classes, this._exporter)
       : super(const SessionResultsState());
 
   final SessionRepository _sessions;
   final AttendanceRepository _attendance;
   final ClassRepository _classes;
+  final ResultsExporter _exporter;
+
+  /// Returns the message to show, or null when the teacher cancelled.
+  Future<String?> exportExcel() async {
+    try {
+      final saved = await _exporter.saveExcel(state.results!, className: state.className);
+      return saved ? 'Excel file saved.' : null;
+    } on AppFailure catch (e) {
+      return e.message;
+    }
+  }
 
   Future<void> load({required String sessionId, required String teacherId}) async {
     emit(const SessionResultsState());

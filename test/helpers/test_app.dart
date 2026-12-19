@@ -16,6 +16,7 @@ class Fakes {
   final sessions = FakeSessionRepository();
   final attendance = FakeAttendanceRepository();
   final location = FakeLocationRepository();
+  final exporter = FakeResultsExporter();
 
   /// Same wiring as the real app (`registerViewModels`), but with fakes.
   Future<void> register() async {
@@ -26,6 +27,7 @@ class Fakes {
       sessions: sessions,
       attendance: attendance,
       location: location,
+      exporter: exporter,
     );
   }
 }

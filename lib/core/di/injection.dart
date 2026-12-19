@@ -1,11 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:classtrack/features/attendance/data/repositories/excel_results_exporter.dart';
 import 'package:classtrack/features/attendance/data/repositories/firebase_attendance_repository.dart';
 import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
 import 'package:classtrack/features/attendance/data/repositories/geolocator_location_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/location_repository.dart';
+import 'package:classtrack/features/attendance/domain/repositories/results_exporter.dart';
 import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
 import 'package:classtrack/features/attendance/presentation/viewmodels/active_session_view_model.dart';
 import 'package:classtrack/features/attendance/presentation/viewmodels/attendance_history_view_model.dart';
@@ -38,6 +40,7 @@ void setupDi() {
     sessions: FirebaseSessionRepository(db, auth),
     attendance: FirebaseAttendanceRepository(db, auth),
     location: GeolocatorLocationRepository(),
+    exporter: ExcelResultsExporter(),
   );
 }
 
@@ -49,6 +52,7 @@ void registerViewModels({
   required SessionRepository sessions,
   required AttendanceRepository attendance,
   required LocationRepository location,
+  required ResultsExporter exporter,
 }) {
   sl
     // Data layer (behind domain interfaces)
@@ -57,6 +61,7 @@ void registerViewModels({
     ..registerSingleton<SessionRepository>(sessions)
     ..registerSingleton<AttendanceRepository>(attendance)
     ..registerSingleton<LocationRepository>(location)
+    ..registerSingleton<ResultsExporter>(exporter)
     // Presentation layer: one ViewModel per screen
     ..registerLazySingleton(() => AuthViewModel(sl()))
     ..registerFactory(() => TeacherClassesViewModel(sl()))
@@ -64,7 +69,7 @@ void registerViewModels({
     ..registerFactory(() => ClassDetailsViewModel(sl(), sl()))
     ..registerFactory(() => StartSessionViewModel(sl(), sl()))
     ..registerFactory(() => LiveDashboardViewModel(sl(), sl(), sl()))
-    ..registerFactory(() => SessionResultsViewModel(sl(), sl(), sl()))
+    ..registerFactory(() => SessionResultsViewModel(sl(), sl(), sl(), sl()))
     ..registerFactory(() => StudentClassesViewModel(sl(), sl()))
     ..registerFactory(() => JoinClassViewModel(sl()))
     ..registerFactory(() => ActiveSessionViewModel(sl(), sl(), sl(), sl()))
