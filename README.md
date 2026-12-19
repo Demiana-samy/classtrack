@@ -71,6 +71,9 @@ except the app. Everyone who runs the project shares the same online classes and
 from the latest successful **Android APK** run in the repo's Actions tab (GitHub login needed)
 and unzip it. Uninstall an older ClassTrack APK first if Android refuses the update.
 
+**Any browser, nothing to install:** https://classtrack-9367b.web.app (to update it:
+`flutter build web` then `firebase deploy --only hosting --project classtrack-9367b`).
+
 **Chrome:** install [Flutter](https://docs.flutter.dev/get-started/install) and Google Chrome, then
 double-click `run.bat` (Windows) or run:
 
