@@ -1,10 +1,10 @@
 # ClassTrack
 
-Location-verified attendance and quiz app. Flutter + Firebase (Auth, Firestore, Cloud Functions).
+Location-verified attendance and quiz app. Flutter + Firebase (Auth, Firestore), on the free plan.
 Course: Mobile Programming, Level 2, Dr. Amany.
 
 A teacher opens a 2-minute session. Only students physically inside the allowed radius can be recorded as present.
-**All validation runs on the server** (Cloud Function), never only on the phone.
+**All validation runs on the server** (Firestore security rules), never only on the phone.
 
 ## Current status
 **Assignment 2 is in.** On top of the working app (16 screens, Mode 1 + Mode 2, server validation) the app now has:
@@ -12,11 +12,9 @@ A teacher opens a 2-minute session. Only students physically inside the allowed 
 - **Clean MVVM + Repository layers**: `domain` (entities, repository interfaces, pure logic), `data` (Firebase implementations), `presentation` (screens + ViewModels). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - **Animations**: implicit (`AnimatedContainer` PUNCH IN button, `AnimatedSwitcher` session banner, counters, staggered lists) and explicit (`AnimationController` + `Tween` countdown ring, shake on rejection).
 - **AI feature**: on-device QR scan of the class join code with ML Kit (`mobile_scanner`); teachers show the QR from the class.
-- **Security**: mock-GPS attempts rejected by the server, least-privilege permissions, HTTPS only, no backups.
-- **Tests**: 77 unit / ViewModel / widget tests with hand-written fake repositories (`flutter test --coverage`), plus Firestore rules tests.
+- **Security**: mock-GPS attempts rejected, least-privilege permissions, HTTPS only, no backups.
+- **Tests**: 83 unit / ViewModel / widget tests with hand-written fake repositories (`flutter test --coverage`), plus Firestore rules tests.
 - **Profile screen** with the name and student ID (use it for report screenshots).
-
-After pulling: `cd functions && npm install && cd .. && firebase deploy --only functions` (the mock-GPS check is new).
 
 ## Screen ownership
 
@@ -57,116 +55,98 @@ lib/
     domain/          entities/, repositories/ (interfaces), logic/ (pure rules)
     data/            repositories/ (Firebase, Geolocator), models/ (Firestore mapping)
     presentation/    screens/, widgets/, viewmodels/
-functions/index.js   Cloud Functions (all attendance validation)
-firestore.rules      security rules
+firestore.rules      the backend: every attendance check runs here, on Google's servers
+firebase_tests/      tests for the rules, including cheating attempts
 test/                unit/, viewmodels/, widgets/, fakes/
 ```
 Dependency direction: `Screen -> ViewModel -> Repository interface <- Firebase repository`. Screens never touch Firebase.
 
-## Run locally (free, any laptop, no Blaze plan)
+## Run it
 
-The whole backend (Auth, Firestore, Cloud Functions) runs on the laptop with the
-Firebase Emulator Suite, and the app opens in Chrome. No Firebase login and no credit card.
+The data is online (Firebase, free Spark plan), so there is nothing to start on the laptop
+except the app. Everyone who runs the project shares the same online classes and accounts.
 
-**Install once:** [Flutter](https://docs.flutter.dev/get-started/install), [Node.js 20+](https://nodejs.org),
-[Java 21+](https://adoptium.net) (the Firestore emulator needs it; Android Studio's bundled Java also works),
-and Google Chrome.
+**Android phone:** install the APK. It works on any internet connection. Get `classtrack-apk`
+from the latest successful **Android APK** run in the repo's Actions tab (GitHub login needed)
+and unzip it. Uninstall an older ClassTrack APK first if Android refuses the update.
 
-**Run (Windows):** double-click `run.bat`, or from the project folder:
-
-```
-run.bat
-```
-
-It installs the Firebase CLI and the Functions packages if missing, opens the emulators in a
-second window, then starts the app in Chrome. Close the emulator window with Ctrl+C to keep the
-data: accounts and classes are saved in `emulator-data/` and loaded next time.
-
-**Run by hand (any OS):**
+**Chrome:** install [Flutter](https://docs.flutter.dev/get-started/install) and Google Chrome, then
+double-click `run.bat` (Windows) or run:
 
 ```
-npm --prefix functions install
+flutter pub get
+flutter run -d chrome
+```
+
+In VS Code, pick **ClassTrack (Chrome)** in Run and Debug and press F5. QR scanning needs a phone camera.
+
+**Offline, for development and tests:** Firebase can also run on the laptop
+(needs [Node.js 20+](https://nodejs.org) and [Java 21+](https://adoptium.net)):
+
+```
+npm install -g firebase-tools
 firebase emulators:start --project demo-classtrack      # terminal 1
 flutter run -d chrome --dart-define=USE_EMULATOR=true   # terminal 2
 ```
 
-In VS Code, pick **ClassTrack (Chrome + local emulators)** in Run and Debug and press F5
-(start the emulators first). Emulator UI (users, data, function logs): http://localhost:4000
-
-Notes: without `USE_EMULATOR=true` the app uses the real Firebase project. Scheduled
-functions (auto-closing expired sessions) do not fire in the emulator; sessions are still
-checked against their expiry time on the server. QR scanning needs a phone camera.
-
-## Test on an Android phone (APK)
-
-The APK talks to the backend running on the laptop, so both must be on the **same Wi-Fi**.
-
-1. Download `classtrack-apk` from the latest successful **Android APK** run in the repo's
-   Actions tab (GitHub login needed), unzip it, and install `app-release.apk` on the phone.
-2. Start `run.bat` on the laptop. It prints the laptop's IP address.
-3. Open the app and type that IP. It is remembered until the laptop's IP changes.
-
-If it cannot connect, allow Node.js and Java in Windows Firewall for the current network
-type, and avoid guest or university Wi-Fi that blocks devices from seeing each other
-(use a phone hotspot instead). The emulators are open to everyone on that network while
-`run.bat` is running, so use test accounts only.
+Tests: `flutter test`, and `npm install && npm test` in `firebase_tests/` for the rules.
 
 ## Setup (every team member)
-1. Install Flutter, Android Studio, Node.js 20, Firebase CLI (`npm i -g firebase-tools`).
+1. Install Flutter and Android Studio.
 2. `git clone <repo-url> && cd classtrack && flutter pub get`
-3. Ask the leader to add you to the Firebase project. If `firebase_options.dart` is still a placeholder, wait for the leader to run `flutterfire configure` and commit the generated files.
-4. `flutter run` on a **real phone** (GPS on, location permission allowed).
+3. `flutter run` on a **real phone** (GPS on, location permission allowed).
 
-## Setup (leader, once)
-`firebase_options.dart` is still a **placeholder**. Do this on your machine (needs your Firebase account — the repo cannot fake it):
+## Setup (leader)
+The Firebase project is `classtrack-9367b`: Email/Password sign-in is on and the Firestore database
+exists. After changing `firestore.rules` or `firestore.indexes.json`, publish them:
 
-```bash
-dart pub global activate flutterfire_cli
-firebase login
-firebase use --add                 # choose / create the team project
-flutterfire configure              # Android + iOS; commit firebase_options.dart,
-                                   # android/app/google-services.json,
-                                   # ios/Runner/GoogleService-Info.plist
-cd functions && npm install && cd ..
-firebase deploy --only firestore:rules,firestore:indexes,functions
 ```
-
-Then in Firebase console:
-
-1. Authentication → Sign-in method → enable **Email/Password**
-2. Create a **Firestore** database (production mode is fine; rules are in the repo)
-3. Cloud Functions need the **Blaze** plan (free quota is enough)
-
-Optional: `dart run flutter_launcher_icons` if launcher icons need regenerating.
+firebase login
+firebase deploy --only firestore:rules,firestore:indexes --project classtrack-9367b
+```
 
 ## Firestore schema
 - `users`: name, email, role, studentID
 - `classes`: name, teacherID, semester, joinCode
-- `enrollments` (id `classId_studentId`): classID, studentID, joinedAt (created only by the `joinClass` function)
+- `joinCodes` (id = the code): classID, teacherID. Finds the class of a code and keeps codes unique
+- `enrollments` (id `classId_studentId`): classID, studentID, joinedAt
+  - `private/join`: the code the student typed (no client can read it)
 - `attendance_sessions`: classID, teacherID, mode, latitude, longitude, radius, startTime, expiryTime, status
   - `questions/{0..4}`: order, text, options (no answers)
-  - `private/answers`: correct (server only)
-- `attendance_records` (id `sessionId_studentId`): sessionID, studentID, classID, teacherID, timestamp, latitude, longitude, distance, status, quizScore, locationVerified, quizSubmitted
+  - `private/answers`: correct (the teacher; students only after the session is over)
+- `attendance_records` (id `sessionId_studentId`): sessionID, studentID, classID, teacherID, timestamp, latitude, longitude, distance, status, answers, quizScore, locationVerified, quizSubmitted, mockLocation
 
-## Validation order (submitAttendance)
-session active -> student enrolled -> GPS present -> (quiz) score on server -> not already present -> not mock GPS -> distance <= radius -> write record.
-The "not already present" check and the write run in one transaction, so a double tap still gives one record.
+## How an attempt is validated
+The app sends one `attendance_records` document. `firestore.rules` accept it only if **all** of this is true:
 
-## Cloud Functions
-| Function | Who | What |
+1. the session is active and the **server** time is less than `startTime` + 2 minutes
+2. the student is enrolled, and the record is their own
+3. there is no `present` record yet (the document id allows one record per student per session)
+4. GPS is present, and the saved distance is the real distance, measured again by the rules
+5. status `present` only if distance <= radius and the location is not a mock location
+6. quiz sessions: all 5 answers are there
+
+An attempt from too far away is saved as `rejected`, so the teacher sees it. The student may try again
+while the session is open.
+
+## Who does what
+| Action | Written by | Rules check |
 |---|---|---|
-| `startSession` | teacher | creates the 2-minute session (+ quiz questions and a private answer key) |
-| `submitAttendance` | student | runs the validation above and writes the attendance record |
-| `joinClass` | student | checks the join code and creates the enrollment |
-| `closeExpiredSessions` | scheduler | marks expired sessions `closed` every minute |
-| `markAbsentees` | trigger | when a session becomes `closed`, writes `absent` records for enrolled students with no record |
+| Join a class | student | the code sent equals the code of the class |
+| Start a session | teacher of the class | start time is the server time, radius 10-500 m, quiz has 5 questions and an answer key |
+| End a session early | the same teacher | only `status` changes, and it can never be opened again |
+| Submit attendance | student | the list above |
+| Save the quiz score | the teacher's app, when the results are opened | after the session, only `quizScore`, 0 to 5 |
+| Absent students | calculated, not stored | enrolled before the session and no record |
 
-## Security rules (summary)
-- Clients never write `attendance_sessions` (except a teacher closing their own early), `attendance_records`, or `enrollments`.
-- A class is readable only by its teacher and enrolled students (join codes stay private).
-- Attendance records (they contain GPS) are readable only by that student or that session's teacher. Queries must filter on `studentID` or `teacherID`.
-- Quiz answers live in `private/answers`, which no client can read.
-- Positions flagged as mock locations are rejected (`mock_location`) and the record is marked `mockLocation: true`.
+## Design decision: rules instead of Cloud Functions
+The assignment allows either. Cloud Functions need the paid Blaze plan and a bank card; rules are free
+and still run on Google's servers, so changing the app does not bypass them. What to know about this choice:
+
+- The quiz is marked in the teacher's app from the saved answers. Students see their score in
+  Attendance History after the session ends.
+- The position comes from the phone's GPS. A modified phone can report a false position or hide the
+  mock-location flag. This was also true with Cloud Functions: no server can see where a phone really is.
 
 ## Team
 | Name | ID | Contribution |

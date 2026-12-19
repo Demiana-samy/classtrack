@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -110,6 +111,10 @@ void main() {
     final results = await attendance.fetchSessionRecords(sessionId, teacherId: teacher.id);
     expect(results.single.status, 'present');
     expect(results.single.quizScore, 4);
+    final saved = await FirebaseFirestore.instance
+        .doc('${Col.records}/${sessionId}_${student.id}')
+        .get();
+    expect(saved.data()!['quizScore'], 4);
     await auth.signOut();
     await auth.signIn('s$id@test.com', 'secret123');
     expect((await attendance.fetchStudentRecords(student.id)).single.quizScore, 4);

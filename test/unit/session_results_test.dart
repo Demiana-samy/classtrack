@@ -124,7 +124,7 @@ void main() {
       expect(r.absent, 1);
     });
 
-    test('a stored "absent" record (written by markAbsentees) stays absent', () {
+    test('a stored "absent" record stays absent', () {
       final r = SessionResults.build(
         session: _session(),
         students: const [_ali],

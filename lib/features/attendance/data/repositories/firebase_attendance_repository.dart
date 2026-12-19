@@ -109,17 +109,13 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
   /// results. Rules refuse it while the session is open; then it is saved next time.
   Future<void> _storeScores(
       QuerySnapshot<Map<String, dynamic>> q, List<AttendanceRecord> records) async {
-    final batch = _db.batch();
-    var changes = 0;
-    for (var i = 0; i < records.length; i++) {
-      final score = records[i].quizScore;
-      if (score == null || q.docs[i].data()['quizScore'] != null) continue;
-      batch.update(q.docs[i].reference, {'quizScore': score});
-      changes++;
-    }
-    if (changes == 0) return;
     try {
-      await batch.commit().timeout(const Duration(seconds: 5));
+      // One write per record: rules allow only 20 lookups in one batch.
+      await Future.wait([
+        for (final (i, r) in records.indexed)
+          if (r.quizScore != null && q.docs[i].data()['quizScore'] == null)
+            q.docs[i].reference.update({'quizScore': r.quizScore}),
+      ]).timeout(const Duration(seconds: 5));
     } catch (_) {
       // The results screen still shows the calculated score.
     }

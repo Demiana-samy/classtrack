@@ -42,7 +42,7 @@ Work **only inside your feature folder** (`lib/features/<name>/`).
 - `lib/core/router/app_router.dart` (and `app_routes.dart`)
 - `lib/core/di/injection.dart`
 - `lib/core/widgets/`
-- `functions/index.js`, `firestore.rules`
+- `firestore.rules`
 
 Need a shared widget, a new route, or a ViewModel registered? Ask the leader. Routes for all 16 screens are already registered — replace the **body of your screen file**, not the router.
 
@@ -61,7 +61,7 @@ Need a shared widget, a new route, or a ViewModel registered? Ask the leader. Ro
 ## Code rules
 1. Colors, fonts, buttons: only `AppColors` / `AppTheme` and `core/widgets`. No hardcoded colors or fonts in screens.
 2. Screens never import Firebase. Screen → ViewModel → Repository interface (see `docs/ARCHITECTURE.md`).
-3. Never write `attendance_records` or `attendance_sessions` from the app. Call Cloud Functions.
+3. Write to Firestore only from the repositories. A new write needs a rule in `firestore.rules` and a test in `firebase_tests/`.
 4. Session countdown: use `expiryTime` from Firestore, not the phone clock.
 5. No `print()`. Use UI error states.
 6. Null-safe Dart. `const` where possible.

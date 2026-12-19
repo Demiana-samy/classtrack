@@ -6,4 +6,3 @@ android/app/google-services.json @Demiana-samy
 ios/Runner/GoogleService-Info.plist @Demiana-samy
 firestore.rules @Demiana-samy
 firestore.indexes.json @Demiana-samy
-functions/ @Demiana-samy

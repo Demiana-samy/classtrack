@@ -120,4 +120,4 @@ Mock data (no Firebase): `features/<name>/data/mock_*.dart`.
 - [ ] Tested on phone
 
 ## Already in the starter
-Project structure, theme, shared widgets, Firebase wiring, auth, router for all 16 screens, repositories, location service, Cloud Functions, Firestore rules, Design Preview.
+Project structure, theme, shared widgets, Firebase wiring, auth, router for all 16 screens, repositories, location service, Firestore rules, Design Preview.

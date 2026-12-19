@@ -230,7 +230,7 @@ service cloud.firestore {
       // A student reads only their own records (they contain GPS); the teacher
       // reads the records of their sessions. Queries must filter on
       // studentID == uid or teacherID == uid to match these rules.
-      allow read: if signedIn() && resource != null
+      allow read: if signedIn()
                   && (resource.data.studentID == request.auth.uid
                       || resource.data.teacherID == request.auth.uid);
       // "Do I have a record yet?" before the first attempt.

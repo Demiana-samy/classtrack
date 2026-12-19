@@ -27,7 +27,7 @@ void main() {
     });
   });
 
-  group('Geo.distanceMeters (Haversine, same formula as the Cloud Function)', () {
+  group('Geo.distanceMeters (Haversine)', () {
     test('same point is 0 m', () {
       expect(Geo.distanceMeters(30.0444, 31.2357, 30.0444, 31.2357), 0);
     });
