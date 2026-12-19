@@ -1,3 +1,7 @@
+import 'package:classtrack/core/constants/app_constants.dart';
+import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
+import 'package:classtrack/features/attendance/presentation/widgets/history_widgets.dart';
+import 'package:classtrack/features/classes/presentation/screens/student_class_screen.dart';
 import 'package:classtrack/features/auth/presentation/screens/profile_screen.dart';
 import 'package:classtrack/features/classes/domain/entities/class_info.dart';
 import 'package:classtrack/features/classes/presentation/screens/join_class_screen.dart';
@@ -68,5 +72,47 @@ void main() {
     expect(find.text('Session active'), findsOneWidget);
     expect(find.textContaining('No active session'), findsNothing);
     await tester.pumpWidget(const SizedBox()); // stop the ticker + pulse
+  });
+
+  testWidgets('Tapping a class opens it: its running quiz and only its own history',
+      (tester) async {
+    fakes.classes.classes = const [
+      ClassInfo(id: 'c-mp', name: 'Mobile Programming'),
+      ClassInfo(id: 'c-iot', name: 'IoT'),
+    ];
+    fakes.attendance.records = const [
+      AttendanceRecord(
+          sessionId: 'a', studentId: 'stu-1', classId: 'c-mp', status: 'present', distance: 18),
+      AttendanceRecord(
+          sessionId: 'b', studentId: 'stu-1', classId: 'c-iot', status: 'rejected', distance: 183),
+    ];
+    Future<void> feed() async {
+      fakes.classes.studentClassIds.add(['c-mp', 'c-iot']);
+      await tester.pump();
+      await tester.pump();
+      fakes.sessions.activeStream.add([openSession(mode: Modes.quiz)]);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+    }
+
+    await pumpScreen(tester, const StudentHomeScreen(), fakes: fakes, user: testStudent);
+    await feed();
+    await tester.ensureVisible(find.text('IoT'));
+    await tester.tap(find.text('Mobile Programming').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await feed();
+
+    final page = find.byType(StudentClassScreen);
+    Finder inPage(Finder f) => find.descendant(of: page, matching: f);
+    expect(inPage(find.text('Quiz session active')), findsOneWidget);
+    expect(inPage(find.byType(HistoryEntryCard)), findsOneWidget);
+    expect(inPage(find.textContaining('183 m')), findsNothing);
+
+    fakes.sessions.activeStream.add([]); // the teacher ended it
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(inPage(find.text('No session or quiz is running now.')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }

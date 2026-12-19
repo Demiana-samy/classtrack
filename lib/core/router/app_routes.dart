@@ -14,6 +14,7 @@ import 'package:classtrack/features/auth/presentation/screens/splash_screen.dart
 import 'package:classtrack/features/classes/presentation/screens/class_details_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/create_class_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/join_class_screen.dart';
+import 'package:classtrack/features/classes/presentation/screens/student_class_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/student_home_screen.dart';
 import 'package:classtrack/features/classes/presentation/screens/teacher_home_screen.dart';
 import 'package:classtrack/features/quiz/presentation/screens/quiz_build_screen.dart';
@@ -36,6 +37,7 @@ class AppRoutes {
 
   static const studentHome = 'student';
   static const joinClass = 'student/join';
+  static const studentClass = 'student/class';
   static const activeSession = 'student/session';
   static const quiz = 'student/quiz';
   static const result = 'student/result';
@@ -84,6 +86,11 @@ class AppRoutes {
         return _page(
           settings,
           SessionResultsScreen(sessionId: _stringArg(settings.arguments) ?? ''),
+        );
+      case studentClass:
+        return _page(
+          settings,
+          StudentClassScreen(classId: _stringArg(settings.arguments) ?? ''),
         );
       case activeSession:
         return _page(

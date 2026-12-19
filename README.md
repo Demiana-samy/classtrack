@@ -13,7 +13,8 @@ A teacher opens a 2-minute session. Only students physically inside the allowed 
 - **Animations**: implicit (`AnimatedContainer` PUNCH IN button, `AnimatedSwitcher` session banner, counters, staggered lists) and explicit (`AnimationController` + `Tween` countdown ring, shake on rejection).
 - **AI feature**: on-device QR scan of the class join code with ML Kit (`mobile_scanner`); teachers show the QR from the class.
 - **Security**: mock-GPS attempts rejected, least-privilege permissions, HTTPS only, no backups.
-- **Tests**: 85 unit / ViewModel / widget tests with hand-written fake repositories (`flutter test --coverage`), plus Firestore rules tests.
+- **Tests**: 86 unit / ViewModel / widget tests with hand-written fake repositories (`flutter test --coverage`), plus Firestore rules tests.
+- **Class page for students**: tap a class on Student Home to see its running session or quiz and your attendance in it.
 - **Excel export**: Results → **Export to Excel** saves the attendance table as an `.xlsx` file (or copy it as CSV).
 - **Profile screen** with the name and student ID (use it for report screenshots).
 

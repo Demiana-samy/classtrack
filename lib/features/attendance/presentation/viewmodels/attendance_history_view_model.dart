@@ -13,6 +13,7 @@ import 'package:classtrack/core/error/failures.dart';
 class HistoryEntry extends Equatable {
   const HistoryEntry({
     required this.sessionId,
+    required this.classId,
     required this.className,
     required this.date,
     required this.mode,
@@ -22,6 +23,7 @@ class HistoryEntry extends Equatable {
   });
 
   final String sessionId;
+  final String classId;
   final String className;
   final DateTime date;
   final String mode;
@@ -30,7 +32,7 @@ class HistoryEntry extends Equatable {
   final int? quizScore;
 
   @override
-  List<Object?> get props => [sessionId, className, date, mode, status, distance, quizScore];
+  List<Object?> get props => [sessionId, classId, className, date, mode, status, distance, quizScore];
 }
 
 enum HistoryStatus { loading, ready, error }
@@ -46,7 +48,8 @@ class AttendanceHistoryState extends Equatable {
   final List<HistoryEntry> entries;
   final String? error;
 
-  int count(String s) => entries.where((e) => e.status == s).length;
+  List<HistoryEntry> ofClass(String classId) =>
+      entries.where((e) => e.classId == classId).toList();
 
   @override
   List<Object?> get props => [status, entries, error];
@@ -127,6 +130,7 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
       if (r == null && since != null && s.startTime.isBefore(since)) continue; // before I joined
       entries.add(HistoryEntry(
         sessionId: s.id,
+        classId: s.classId,
         className: classNames[s.classId] ?? 'Class',
         date: s.startTime,
         mode: s.mode,
@@ -140,6 +144,7 @@ class AttendanceHistoryViewModel extends Cubit<AttendanceHistoryState> {
       if (sessionById.containsKey(r.sessionId)) continue;
       entries.add(HistoryEntry(
         sessionId: r.sessionId,
+        classId: r.classId,
         className: classNames[r.classId] ?? 'Class',
         date: r.timestamp ?? DateTime.fromMillisecondsSinceEpoch(0),
         mode: r.quizScore != null || r.quizSubmitted ? Modes.quiz : Modes.punchIn,
