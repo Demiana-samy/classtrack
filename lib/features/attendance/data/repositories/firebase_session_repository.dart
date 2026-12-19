@@ -110,7 +110,7 @@ class FirebaseSessionRepository implements SessionRepository {
   Query<Map<String, dynamic>> _classSessions(String classId) => _sessions
       .where('classID', isEqualTo: classId)
       .orderBy('startTime', descending: true)
-      .limit(30);
+      .limit(200); // more than one semester
 
   List<AttendanceSession> _toSessions(QuerySnapshot<Map<String, dynamic>> q) =>
       q.docs.map((d) => AttendanceSessionModel.fromMap(d.id, d.data())).toList();

@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/features/classes/domain/repositories/class_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
-import 'package:classtrack/features/attendance/domain/repositories/results_exporter.dart';
 import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
+import 'package:classtrack/features/attendance/domain/logic/class_report_loader.dart';
 import 'package:classtrack/features/attendance/domain/logic/session_results.dart';
 
 enum ResultsStatus { loading, ready, notFound, error }
@@ -29,23 +28,20 @@ class SessionResultsState extends Equatable {
 /// ViewModel of #10 Session Results (FR8): present, rejected and absent
 /// students, ordered by score.
 class SessionResultsViewModel extends Cubit<SessionResultsState> {
-  SessionResultsViewModel(this._sessions, this._attendance, this._classes, this._exporter)
+  SessionResultsViewModel(this._sessions, this._attendance, this._classes, this._report)
       : super(const SessionResultsState());
 
   final SessionRepository _sessions;
   final AttendanceRepository _attendance;
   final ClassRepository _classes;
-  final ResultsExporter _exporter;
+  final ClassReportLoader _report;
 
-  /// Returns the message to show, or null when the teacher cancelled.
-  Future<String?> exportExcel() async {
-    try {
-      final saved = await _exporter.saveExcel(state.results!, className: state.className);
-      return saved ? 'Excel file saved.' : null;
-    } on AppFailure catch (e) {
-      return e.message;
-    }
-  }
+  /// Excel of the whole class: this session and all the others.
+  Future<String?> exportExcel(String teacherId) => _report.exportExcel(
+        classId: state.results!.session.classId,
+        teacherId: teacherId,
+        className: state.className,
+      );
 
   Future<void> load({required String sessionId, required String teacherId}) async {
     emit(const SessionResultsState());

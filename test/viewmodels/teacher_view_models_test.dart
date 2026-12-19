@@ -1,6 +1,7 @@
 import 'package:classtrack/core/error/failures.dart';
 import 'package:classtrack/core/constants/app_constants.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
+import 'package:classtrack/features/attendance/domain/logic/class_report_loader.dart';
 import 'package:classtrack/features/attendance/presentation/viewmodels/session_results_view_model.dart';
 import 'package:classtrack/features/classes/domain/entities/class_info.dart';
 import 'package:classtrack/features/classes/domain/entities/student_info.dart';
@@ -38,16 +39,18 @@ void main() {
       ..classes = [mp]
       ..students = students;
     final sessions = FakeSessionRepository()..session = openSession();
-    final vm = ClassDetailsViewModel(classes, sessions);
-    await vm.init('c-mp');
+    final report =
+        ClassReportLoader(classes, sessions, FakeAttendanceRepository(), FakeResultsExporter());
+    final vm = ClassDetailsViewModel(classes, sessions, report);
+    await vm.init('c-mp', teacherId: 'tea-1');
     await pumpEventQueue();
     expect(vm.state.info?.joinCode, 'MP4K9X');
     expect(vm.state.students, hasLength(3));
     expect(vm.state.sessions, hasLength(1));
     await vm.close();
 
-    final missing = ClassDetailsViewModel(classes, sessions);
-    await missing.init('nope');
+    final missing = ClassDetailsViewModel(classes, sessions, report);
+    await missing.init('nope', teacherId: 'tea-1');
     expect(missing.state.status, ClassDetailsStatus.notFound);
     await missing.close();
   });
@@ -80,18 +83,19 @@ void main() {
         ),
       ];
     final exporter = FakeResultsExporter();
-    final vm = SessionResultsViewModel(sessions, attendance, classes, exporter);
+    final vm = SessionResultsViewModel(
+        sessions, attendance, classes, ClassReportLoader(classes, sessions, attendance, exporter));
     await vm.load(sessionId: 'session-1', teacherId: 'tea-1');
     final r = vm.state.results!;
     expect(vm.state.className, 'Mobile Programming');
     expect([r.present, r.rejected, r.absent], [1, 1, 1]);
 
-    expect(await vm.exportExcel(), 'Excel file saved.');
-    expect(exporter.exported.single, r);
+    expect(await vm.exportExcel('tea-1'), 'Excel file saved with all 1 sessions.');
+    expect(exporter.exported.single.rows, hasLength(3));
     exporter.saved = false;
-    expect(await vm.exportExcel(), isNull, reason: 'the teacher cancelled');
+    expect(await vm.exportExcel('tea-1'), isNull, reason: 'the teacher cancelled');
     exporter.failure = const AppFailure('Could not save the Excel file. Try again.');
-    expect(await vm.exportExcel(), 'Could not save the Excel file. Try again.');
+    expect(await vm.exportExcel('tea-1'), 'Could not save the Excel file. Try again.');
     await vm.close();
   });
 }

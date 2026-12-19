@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp,
+  Bytes, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, Timestamp,
   updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
@@ -332,6 +332,50 @@ describe('attendance_sessions', () => {
     await assertSucceeds(getDoc(doc(as('T'), 'attendance_sessions/Q1/private/answers')));
     await assertSucceeds(getDoc(doc(as('S1'), 'attendance_sessions/OLD/private/answers')));
     await assertFails(getDoc(doc(as('S2'), 'attendance_sessions/OLD/private/answers')));
+  });
+});
+
+describe('lecture materials', () => {
+  const path = 'classes/C1/materials/M1';
+  const link = (over = {}) => ({ title: 'Lecture 1', url: 'https://drive.google.com/x', createdAt: serverTimestamp(), ...over });
+  const file = (over = {}) => ({ title: 'L1', fileName: 'l1.pdf', size: 5, chunks: 1, createdAt: serverTimestamp(), ...over });
+  const part = (n) => ({ data: Bytes.fromUint8Array(new Uint8Array(n)) });
+
+  test('only the owning teacher adds and deletes; enrolled students read', async () => {
+    await assertFails(setDoc(doc(as('S1'), path), link()));
+    await assertFails(setDoc(doc(as('T2'), path), link()));
+    await assertFails(setDoc(doc(as('T2'), `${path}/chunks/0`), part(5)));
+    await assertSucceeds(setDoc(doc(as('T'), `${path}/chunks/0`), part(5)));
+    await assertSucceeds(setDoc(doc(as('T'), path), file()));
+    await assertSucceeds(getDocs(query(collection(as('S1'), 'classes/C1/materials'), orderBy('createdAt', 'desc'))));
+    await assertSucceeds(getDocs(collection(as('T'), 'classes/C1/materials')));
+    await assertSucceeds(getDoc(doc(as('S1'), `${path}/chunks/0`)));
+    await assertFails(getDocs(collection(as('S2'), 'classes/C1/materials')));
+    await assertFails(getDoc(doc(as('S2'), `${path}/chunks/0`)));
+    await assertFails(deleteDoc(doc(as('S1'), path)));
+    await assertFails(updateDoc(doc(as('T'), path), { title: 'x' }));
+    await assertSucceeds(deleteDoc(doc(as('T'), `${path}/chunks/0`)));
+    await assertSucceeds(deleteDoc(doc(as('T'), path)));
+  });
+
+  test('size limits and safe links', async () => {
+    await assertFails(setDoc(doc(as('T'), path), link({ url: 'javascript:alert(1)' })));
+    await assertFails(setDoc(doc(as('T'), path), file({ size: 10485761 })));
+    await assertFails(setDoc(doc(as('T'), path), file({ chunks: 13 })));
+    await assertFails(setDoc(doc(as('T'), path), { ...file(), url: 'https://x.com' }));
+    await assertFails(setDoc(doc(as('T'), `${path}/chunks/12`), part(5)));
+    await assertFails(setDoc(doc(as('T'), `${path}/chunks/0`), part(900001)));
+    await assertSucceeds(setDoc(doc(as('T'), `${path}/chunks/11`), part(900000)));
+    await assertSucceeds(setDoc(doc(as('T'), path), link()));
+  });
+});
+
+describe('reading a whole class', () => {
+  test('the teacher reads all records of the class; nobody else', async () => {
+    const all = (uid, t = uid) => getDocs(query(collection(as(uid), 'attendance_records'),
+      where('classID', '==', 'C1'), where('teacherID', '==', t)));
+    await assertSucceeds(all('T'));
+    await assertFails(all('S1', 'T'));
   });
 });
 

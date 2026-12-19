@@ -5,6 +5,7 @@ import 'package:classtrack/features/attendance/data/repositories/excel_results_e
 import 'package:classtrack/features/attendance/data/repositories/firebase_attendance_repository.dart';
 import 'package:classtrack/features/attendance/data/repositories/firebase_session_repository.dart';
 import 'package:classtrack/features/attendance/data/repositories/geolocator_location_repository.dart';
+import 'package:classtrack/features/attendance/domain/logic/class_report_loader.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/location_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/results_exporter.dart';
@@ -24,6 +25,11 @@ import 'package:classtrack/features/classes/presentation/viewmodels/create_class
 import 'package:classtrack/features/classes/presentation/viewmodels/join_class_view_model.dart';
 import 'package:classtrack/features/classes/presentation/viewmodels/student_classes_view_model.dart';
 import 'package:classtrack/features/classes/presentation/viewmodels/teacher_classes_view_model.dart';
+import 'package:classtrack/features/materials/data/repositories/firebase_material_repository.dart';
+import 'package:classtrack/features/materials/data/repositories/platform_device_files.dart';
+import 'package:classtrack/features/materials/domain/repositories/device_files.dart';
+import 'package:classtrack/features/materials/domain/repositories/material_repository.dart';
+import 'package:classtrack/features/materials/presentation/viewmodels/materials_view_model.dart';
 
 /// Service locator. Screens ask it for a ViewModel; it builds the ViewModel
 /// with the repositories it needs (constructor injection, FR9).
@@ -41,6 +47,8 @@ void setupDi() {
     attendance: FirebaseAttendanceRepository(db, auth),
     location: GeolocatorLocationRepository(),
     exporter: ExcelResultsExporter(),
+    materials: FirebaseMaterialRepository(db),
+    files: PlatformDeviceFiles(),
   );
 }
 
@@ -53,6 +61,8 @@ void registerViewModels({
   required AttendanceRepository attendance,
   required LocationRepository location,
   required ResultsExporter exporter,
+  required MaterialRepository materials,
+  required DeviceFiles files,
 }) {
   sl
     // Data layer (behind domain interfaces)
@@ -62,11 +72,15 @@ void registerViewModels({
     ..registerSingleton<AttendanceRepository>(attendance)
     ..registerSingleton<LocationRepository>(location)
     ..registerSingleton<ResultsExporter>(exporter)
+    ..registerSingleton<MaterialRepository>(materials)
+    ..registerSingleton<DeviceFiles>(files)
+    ..registerLazySingleton(() => ClassReportLoader(sl(), sl(), sl(), sl()))
     // Presentation layer: one ViewModel per screen
     ..registerLazySingleton(() => AuthViewModel(sl()))
     ..registerFactory(() => TeacherClassesViewModel(sl()))
     ..registerFactory(() => CreateClassViewModel(sl()))
-    ..registerFactory(() => ClassDetailsViewModel(sl(), sl()))
+    ..registerFactory(() => ClassDetailsViewModel(sl(), sl(), sl()))
+    ..registerFactory(() => MaterialsViewModel(sl(), sl()))
     ..registerFactory(() => StartSessionViewModel(sl(), sl()))
     ..registerFactory(() => LiveDashboardViewModel(sl(), sl(), sl()))
     ..registerFactory(() => SessionResultsViewModel(sl(), sl(), sl(), sl()))

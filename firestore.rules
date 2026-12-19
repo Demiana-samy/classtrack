@@ -60,6 +60,45 @@ service cloud.firestore {
                     && request.resource.data.teacherID == resource.data.teacherID
                     && request.resource.data.joinCode == resource.data.joinCode;
       allow delete: if signedIn() && resource.data.teacherID == request.auth.uid;
+
+      // Lectures: a link, or a file of up to 10 MB cut into chunks/{0..11}.
+      match /materials/{materialId} {
+        function ownsClass() {
+          return signedIn()
+              && get(/databases/$(database)/documents/classes/$(classId)).data.teacherID == request.auth.uid;
+        }
+        function validFile(m) {
+          return m.keys().hasOnly(['title', 'fileName', 'size', 'chunks', 'createdAt'])
+              && m.fileName is string && m.fileName.size() > 0 && m.fileName.size() <= 255
+              && m.size is int && m.size > 0 && m.size <= 10485760
+              && m.chunks is int && m.chunks >= 1 && m.chunks <= 12;
+        }
+        function validLink(m) {
+          return m.keys().hasOnly(['title', 'url', 'createdAt'])
+              && m.url is string && m.url.size() <= 2000 && m.url.matches('https?://.+');
+        }
+
+        allow read: if signedIn() && (isEnrolled(classId) || ownsClass());
+        allow create: if ownsClass()
+                      && request.resource.data.title is string
+                      && request.resource.data.title.size() > 0
+                      && request.resource.data.title.size() <= 255
+                      && request.resource.data.createdAt == request.time
+                      && (validFile(request.resource.data) || validLink(request.resource.data));
+        allow update: if false;
+        allow delete: if ownsClass();
+
+        match /chunks/{n} {
+          allow read: if signedIn() && (isEnrolled(classId) || ownsClass());
+          allow create: if ownsClass()
+                        && n.matches('[0-9]|1[01]')
+                        && request.resource.data.keys().hasOnly(['data'])
+                        && request.resource.data.data is bytes
+                        && request.resource.data.data.size() <= 900000;
+          allow update: if false;
+          allow delete: if ownsClass();
+        }
+      }
     }
 
     // code -> class. Readable one at a time by someone who already has the

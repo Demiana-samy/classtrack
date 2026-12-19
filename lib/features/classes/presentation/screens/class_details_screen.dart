@@ -12,8 +12,13 @@ import 'package:classtrack/core/widgets/error_view.dart';
 import 'package:classtrack/core/widgets/primary_button.dart';
 import 'package:classtrack/core/widgets/status_chip.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
+import 'package:classtrack/features/attendance/domain/logic/class_report.dart';
+import 'package:classtrack/features/attendance/domain/logic/student_progress.dart';
+import 'package:classtrack/features/attendance/presentation/widgets/progress_widgets.dart';
+import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:classtrack/features/classes/domain/entities/student_info.dart';
 import 'package:classtrack/features/classes/presentation/viewmodels/class_details_view_model.dart';
+import 'package:classtrack/features/materials/presentation/widgets/materials_section.dart';
 
 /// #6 Class Details — owner: Member 1
 class ClassDetailsScreen extends StatelessWidget {
@@ -24,7 +29,8 @@ class ClassDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ClassDetailsViewModel>()..init(classId),
+      create: (_) => sl<ClassDetailsViewModel>()
+        ..init(classId, teacherId: context.read<AuthViewModel>().state.user?.id ?? ''),
       child: _ClassDetailsView(classId: classId),
     );
   }
@@ -60,7 +66,7 @@ class _ClassDetailsView extends StatelessWidget {
         }
         final info = state.info!;
         return DefaultTabController(
-          length: 2,
+          length: 3,
           child: Scaffold(
             appBar: AppBar(
               title: Text(info.name),
@@ -85,9 +91,11 @@ class _ClassDetailsView extends StatelessWidget {
                         ),
                         labelColor: Colors.white,
                         unselectedLabelColor: AppColors.muted,
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                         tabs: [
                           Tab(height: 36, text: 'Students (${state.students.length})'),
                           Tab(height: 36, text: 'Sessions (${state.sessions.length})'),
+                          const Tab(height: 36, text: 'Lectures'),
                         ],
                       ),
                     ),
@@ -101,8 +109,12 @@ class _ClassDetailsView extends StatelessWidget {
                   Expanded(
                     child: TabBarView(
                       children: [
-                        _StudentsTab(students: state.students),
+                        _StudentsTab(students: state.students, report: state.report),
                         _SessionsTab(sessions: state.sessions),
+                        SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                          child: MaterialsSection(classId: classId, canEdit: true),
+                        ),
                       ],
                     ),
                   ),
@@ -110,8 +122,12 @@ class _ClassDetailsView extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                     child: PrimaryButton(
                       label: 'Start session',
-                      onPressed: () => Navigator.of(context)
-                          .pushNamed(AppRoutes.startSession, arguments: classId),
+                      onPressed: () async {
+                        final vm = context.read<ClassDetailsViewModel>();
+                        await Navigator.of(context)
+                            .pushNamed(AppRoutes.startSession, arguments: classId);
+                        await vm.refreshReport();
+                      },
                     ),
                   ),
                 ],
@@ -162,9 +178,10 @@ class _CodeRow extends StatelessWidget {
 }
 
 class _StudentsTab extends StatelessWidget {
-  const _StudentsTab({required this.students});
+  const _StudentsTab({required this.students, required this.report});
 
   final List<StudentInfo> students;
+  final ClassReport? report;
 
   @override
   Widget build(BuildContext context) {
@@ -174,38 +191,159 @@ class _StudentsTab extends StatelessWidget {
         text: 'No students yet. Share the join code so they can join.',
       );
     }
+    RiskLevel level(StudentInfo s) => report?.progressOf(s.id)?.level ?? RiskLevel.onTrack;
+    // Students who need attention first; the rest stay sorted by name.
+    final sorted = [
+      for (final l in RiskLevel.values.reversed) ...students.where((s) => level(s) == l),
+    ];
+    final flagged = sorted.where((s) => level(s) != RiskLevel.onTrack).length;
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      itemCount: students.length,
+      itemCount: sorted.length + 1,
       itemBuilder: (context, i) {
-        final s = students[i];
+        if (i == 0) return _AttentionCard(count: flagged);
+        final s = sorted[i - 1];
+        final row = report?.rows.where((r) => r.student.id == s.id).firstOrNull;
         return FadeSlideIn(
-          index: i,
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(12),
+          key: ValueKey(s.id),
+          index: i - 1,
+          child: _StudentTile(student: s, row: row),
+        );
+      },
+    );
+  }
+}
+
+class _AttentionCard extends StatelessWidget {
+  const _AttentionCard({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: count == 0
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.warning.withValues(alpha: 0.22), AppColors.card],
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.favorite_outline, color: AppColors.warning),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          count == 1
+                              ? '1 student needs attention'
+                              : '$count students need attention',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const Text(
+                          'Absence or quiz grades. Tap a student to see why.',
+                          style: TextStyle(color: AppColors.muted, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
+    );
+  }
+}
+
+class _StudentTile extends StatelessWidget {
+  const _StudentTile({required this.student, required this.row});
+
+  final StudentInfo student;
+  final ClassReportRow? row;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = row?.progress;
+    final details = [
+      if (student.studentNumber.isNotEmpty) student.studentNumber,
+      if (p != null && p.sessions > 0) 'attended ${p.attended}/${p.sessions}',
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: p == null || p.sessions == 0 ? null : () => showStudentProgress(context, row!),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 16,
                   backgroundColor: AppColors.primaryDark,
                   child: Text(
-                    s.name.isEmpty ? '?' : s.name[0].toUpperCase(),
+                    student.name.isEmpty ? '?' : student.name[0].toUpperCase(),
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(s.name)),
-                Text(s.studentNumber, style: const TextStyle(color: AppColors.muted)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(student.name),
+                      if (details.isNotEmpty)
+                        Text(details, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    ],
+                  ),
+                ),
+                if (p != null && p.level != RiskLevel.onTrack) RiskChip(level: p.level),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+class _ExportButton extends StatelessWidget {
+  const _ExportButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.success,
+          side: const BorderSide(color: AppColors.success),
+          minimumSize: const Size.fromHeight(46),
+        ),
+        onPressed: () async {
+          final messenger = ScaffoldMessenger.of(context);
+          final message = await context.read<ClassDetailsViewModel>().exportExcel();
+          if (message != null) {
+            messenger.showSnackBar(
+              SnackBar(backgroundColor: AppColors.card, content: Text(message)),
+            );
+          }
+        },
+        icon: const Icon(Icons.table_chart_outlined),
+        label: const Text('All sessions in one Excel file'),
+      ),
     );
   }
 }
@@ -228,9 +366,10 @@ class _SessionsTab extends StatelessWidget {
     final now = DateTime.now();
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      itemCount: sessions.length,
+      itemCount: sessions.length + 1,
       itemBuilder: (context, i) {
-        final s = sessions[i];
+        if (i == 0) return const _ExportButton();
+        final s = sessions[i - 1];
         final live = s.isOpenAt(now);
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -239,10 +378,14 @@ class _SessionsTab extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => Navigator.of(context).pushNamed(
-                live ? AppRoutes.liveDashboard : AppRoutes.sessionResults,
-                arguments: s.id,
-              ),
+              onTap: () async {
+                final vm = context.read<ClassDetailsViewModel>();
+                await Navigator.of(context).pushNamed(
+                  live ? AppRoutes.liveDashboard : AppRoutes.sessionResults,
+                  arguments: s.id,
+                );
+                await vm.refreshReport();
+              },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(

@@ -6,6 +6,7 @@ import 'package:classtrack/features/classes/domain/repositories/class_repository
 import 'package:classtrack/features/attendance/domain/entities/attendance_record.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
+import 'package:classtrack/features/attendance/domain/logic/student_progress.dart';
 import 'package:classtrack/features/attendance/domain/repositories/session_repository.dart';
 import 'package:classtrack/core/error/failures.dart';
 
@@ -32,7 +33,8 @@ class HistoryEntry extends Equatable {
   final int? quizScore;
 
   @override
-  List<Object?> get props => [sessionId, classId, className, date, mode, status, distance, quizScore];
+  List<Object?> get props =>
+      [sessionId, classId, className, date, mode, status, distance, quizScore];
 }
 
 enum HistoryStatus { loading, ready, error }
@@ -48,8 +50,12 @@ class AttendanceHistoryState extends Equatable {
   final List<HistoryEntry> entries;
   final String? error;
 
-  List<HistoryEntry> ofClass(String classId) =>
-      entries.where((e) => e.classId == classId).toList();
+  List<HistoryEntry> ofClass(String classId) => entries.where((e) => e.classId == classId).toList();
+
+  StudentProgress progressIn(String classId) => StudentProgress.of([
+        for (final e in ofClass(classId).reversed) // oldest first
+          SessionMark(status: e.status, quizScore: e.quizScore),
+      ]);
 
   @override
   List<Object?> get props => [status, entries, error];

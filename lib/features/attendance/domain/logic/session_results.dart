@@ -117,8 +117,8 @@ class SessionResults {
     return a.name.toLowerCase().compareTo(b.name.toLowerCase());
   }
 
-  /// Header + one row per student, used by the Excel file and the CSV
-  /// (bonus feature in the assignment).
+  /// Header + one row per student of this session, for the CSV (bonus feature in
+  /// the assignment). The Excel file has the whole class: see `ClassReport`.
   List<List<Object?>> toTable({String className = ''}) {
     final quiz = session.mode == Modes.quiz;
     return [

@@ -6,11 +6,13 @@ import 'package:classtrack/core/widgets/error_view.dart';
 import 'package:classtrack/features/attendance/presentation/viewmodels/attendance_history_view_model.dart';
 import 'package:classtrack/features/attendance/presentation/widgets/history_widgets.dart';
 import 'package:classtrack/features/attendance/presentation/widgets/live_session_card.dart';
+import 'package:classtrack/features/attendance/presentation/widgets/progress_widgets.dart';
 import 'package:classtrack/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:classtrack/features/classes/presentation/viewmodels/student_classes_view_model.dart';
+import 'package:classtrack/features/materials/presentation/widgets/materials_section.dart';
 
 /// One class, as the student sees it: its running session or quiz on top,
-/// then my attendance in this class.
+/// then the lectures and my attendance in this class.
 class StudentClassScreen extends StatelessWidget {
   const StudentClassScreen({super.key, required this.classId});
 
@@ -64,6 +66,10 @@ class _StudentClassView extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
+                    BlocBuilder<AttendanceHistoryViewModel, AttendanceHistoryState>(
+                      builder: (_, history) =>
+                          StudentReminderCard(progress: history.progressIn(classId)),
+                    ),
                     if (live.isEmpty)
                       const Text(
                         'No session or quiz is running now.',
@@ -78,6 +84,10 @@ class _StudentClassView extends StatelessWidget {
                           remaining: s.remainingAt(state.now),
                         ),
                       ),
+                    const SizedBox(height: 16),
+                    const Text('Lectures', style: TextStyle(color: AppColors.muted)),
+                    const SizedBox(height: 8),
+                    MaterialsSection(classId: classId),
                     const SizedBox(height: 16),
                     const Text('My attendance', style: TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 8),

@@ -105,6 +105,16 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
         return records;
       });
 
+  @override
+  Future<List<AttendanceRecord>> fetchClassRecords(String classId, {required String teacherId}) =>
+      guardFirebase(() async {
+        final q = await _records
+            .where('classID', isEqualTo: classId)
+            .where('teacherID', isEqualTo: teacherId)
+            .get();
+        return _toRecords(q);
+      });
+
   /// Saves `quizScore` in the records the first time the teacher opens the
   /// results. Rules refuse it while the session is open; then it is saved next time.
   Future<void> _storeScores(

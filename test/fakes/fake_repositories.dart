@@ -1,3 +1,6 @@
+import 'package:classtrack/features/materials/domain/entities/lecture_material.dart';
+import 'package:classtrack/features/materials/domain/repositories/device_files.dart';
+import 'package:classtrack/features/materials/domain/repositories/material_repository.dart';
 // Hand-written fake repositories (assignment P7).
 //
 // They implement the same domain interfaces as the Firebase repositories, so a
@@ -11,7 +14,7 @@ import 'package:classtrack/features/attendance/domain/entities/attendance_result
 import 'package:classtrack/features/attendance/domain/entities/attendance_session.dart';
 import 'package:classtrack/features/attendance/domain/entities/geo_position.dart';
 import 'package:classtrack/features/attendance/domain/entities/location_failure.dart';
-import 'package:classtrack/features/attendance/domain/logic/session_results.dart';
+import 'package:classtrack/features/attendance/domain/logic/class_report.dart';
 import 'package:classtrack/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/location_repository.dart';
 import 'package:classtrack/features/attendance/domain/repositories/results_exporter.dart';
@@ -224,6 +227,11 @@ class FakeAttendanceRepository implements AttendanceRepository {
       records;
 
   @override
+  Future<List<AttendanceRecord>> fetchClassRecords(String classId,
+          {required String teacherId}) async =>
+      records;
+
+  @override
   Future<List<AttendanceRecord>> fetchStudentRecords(String studentId) async => records;
 }
 
@@ -253,12 +261,84 @@ class FakeResultsExporter implements ResultsExporter {
   /// False = the teacher cancelled.
   bool saved = true;
   AppFailure? failure;
-  final exported = <SessionResults>[];
+  final exported = <ClassReport>[];
 
   @override
-  Future<bool> saveExcel(SessionResults results, {required String className}) async {
+  Future<bool> saveExcel(ClassReport report, {required String className}) async {
     if (failure != null) throw failure!;
-    exported.add(results);
+    exported.add(report);
     return saved;
   }
+}
+
+class FakeMaterialRepository implements MaterialRepository {
+  List<LectureMaterial> items = [];
+  final _stream = StreamController<List<LectureMaterial>>.broadcast();
+  AppFailure? failure;
+
+  void _add(LectureMaterial m) {
+    if (failure != null) throw failure!;
+    items = [m, ...items];
+    _stream.add(items);
+  }
+
+  @override
+  Stream<List<LectureMaterial>> watch(String classId) async* {
+    yield items;
+    yield* _stream.stream;
+  }
+
+  @override
+  Future<void> addFile({
+    required String classId,
+    required String title,
+    required PickedFile file,
+    void Function(double)? onProgress,
+  }) async {
+    onProgress?.call(1);
+    _add(LectureMaterial(
+      id: 'm${items.length}',
+      classId: classId,
+      title: title,
+      fileName: file.name,
+      size: file.bytes.length,
+      chunks: 1,
+    ));
+  }
+
+  @override
+  Future<void> addLink({
+    required String classId,
+    required String title,
+    required String url,
+  }) async =>
+      _add(LectureMaterial(id: 'm${items.length}', classId: classId, title: title, url: url));
+
+  @override
+  Future<PickedFile> download(LectureMaterial material) async =>
+      PickedFile(name: material.fileName, bytes: const [1, 2, 3]);
+
+  @override
+  Future<void> delete(LectureMaterial material) async {
+    items = items.where((m) => m.id != material.id).toList();
+    _stream.add(items);
+  }
+}
+
+class FakeDeviceFiles implements DeviceFiles {
+  PickedFile? picked = const PickedFile(name: 'Lecture 1.pdf', bytes: [1, 2, 3]);
+  final saved = <String>[];
+  final opened = <String>[];
+
+  @override
+  Future<PickedFile?> pick() async => picked;
+
+  @override
+  Future<bool> save(PickedFile file) async {
+    saved.add(file.name);
+    return true;
+  }
+
+  @override
+  Future<void> openLink(String url) async => opened.add(url);
 }

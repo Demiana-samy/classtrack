@@ -19,6 +19,9 @@ abstract interface class AttendanceRepository {
 
   Future<List<AttendanceRecord>> fetchSessionRecords(String sessionId, {required String teacherId});
 
+  /// Records of all sessions of one class (teacher).
+  Future<List<AttendanceRecord>> fetchClassRecords(String classId, {required String teacherId});
+
   /// The student's own records.
   Future<List<AttendanceRecord>> fetchStudentRecords(String studentId);
 }

@@ -40,7 +40,7 @@ class _ResultsView extends StatelessWidget {
   static final _date = DateFormat('d MMM yyyy · HH:mm');
 
   Future<void> _exportExcel(BuildContext context) async {
-    final message = await context.read<SessionResultsViewModel>().exportExcel();
+    final message = await context.read<SessionResultsViewModel>().exportExcel(teacherId);
     if (message != null && context.mounted) _show(context, message);
   }
 
@@ -138,12 +138,12 @@ class _ResultsView extends StatelessWidget {
                   child: Column(
                     children: [
                       PrimaryButton(
-                        label: 'Export to Excel',
+                        label: 'Export class to Excel',
                         onPressed: r.rows.isEmpty ? null : () => _exportExcel(context),
                       ),
                       TextButton(
                         onPressed: r.rows.isEmpty ? null : () => _copyCsv(context, state),
-                        child: const Text('Copy as CSV'),
+                        child: const Text('Copy this session as CSV'),
                       ),
                     ],
                   ),

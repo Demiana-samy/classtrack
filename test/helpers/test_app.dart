@@ -17,6 +17,8 @@ class Fakes {
   final attendance = FakeAttendanceRepository();
   final location = FakeLocationRepository();
   final exporter = FakeResultsExporter();
+  final materials = FakeMaterialRepository();
+  final files = FakeDeviceFiles();
 
   /// Same wiring as the real app (`registerViewModels`), but with fakes.
   Future<void> register() async {
@@ -28,6 +30,8 @@ class Fakes {
       attendance: attendance,
       location: location,
       exporter: exporter,
+      materials: materials,
+      files: files,
     );
   }
 }
